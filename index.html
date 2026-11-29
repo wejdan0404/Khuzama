@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4">
+  <meta name="description" content="دليل منتجات خُزامى: ابحثي عن منتجات العناية واعرفي مصدر بياناتها وحالة مراجعتها.">
+  <title>دليل المنتجات | خُزامى</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="خُزامى، الصفحة الرئيسية">
+      <span class="mark" aria-hidden="true">خ</span>
+      <span>خُزامى</span>
+    </a>
+    <span class="header-label">دليل المنتجات</span>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">دليل خُزامى</p>
+      <h1 id="page-title">منتجاتك، ببيانات أوضح.</h1>
+      <p class="intro-copy">ابحثي عن منتج العناية، وشوفي نوعه ومصدر معلوماته وحالة مراجعتها.</p>
+
+      <form id="search-form" class="search-panel">
+        <label class="search-label" for="search-input">اسم المنتج أو الاسم العربي</label>
+        <div class="search-row">
+          <input id="search-input" type="search" placeholder="مثال: sunscreen أو واقي شمس" autocomplete="off">
+          <button class="primary-button" type="submit">ابحثي</button>
+        </div>
+
+        <div class="filters">
+          <label>
+            <span>القسم</span>
+            <select id="domain-filter">
+              <option value="">كل الأقسام</option>
+              <option value="face">الوجه</option>
+              <option value="hair">الشعر</option>
+              <option value="body">الجسم</option>
+            </select>
+          </label>
+          <label>
+            <span>نوع المنتج</span>
+            <select id="type-filter" disabled>
+              <option value="">كل الأنواع</option>
+            </select>
+          </label>
+          <button id="clear-filters" class="text-button" type="button">مسح الفلاتر</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="catalog" aria-labelledby="results-heading">
+      <div class="catalog-heading">
+        <div>
+          <p class="eyebrow">الكتالوج</p>
+          <h2 id="results-heading">المنتجات</h2>
+        </div>
+        <span id="result-count" class="result-count"></span>
+      </div>
+      <p id="status-message" class="status-message" role="status" aria-live="polite">جاري تجهيز الدليل…</p>
+      <div id="product-grid" class="product-grid"></div>
+    </section>
+
+    <aside class="data-note">
+      <span class="note-icon" aria-hidden="true">i</span>
+      <p>التصنيف المقترح يساعد على ترتيب المنتجات، لكنه لا يعني أن التركيبة أو الإرشاد الصحي تمت مراجعتهما.</p>
+    </aside>
+  </main>
+
+  <dialog id="product-dialog" class="product-dialog" aria-labelledby="dialog-title">
+    <button id="close-dialog" class="dialog-close" type="button" aria-label="إغلاق">×</button>
+    <div id="dialog-content" class="dialog-content"></div>
+  </dialog>
+
+  <footer class="site-footer">
+    <span>خُزامى</span>
+    <span>بيانات المنتج تُعرض مع مصدرها وحالة مراجعتها.</span>
+  </footer>
+</body>
+</html>
