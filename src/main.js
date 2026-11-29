@@ -30,11 +30,14 @@ const productFields = `
   country_code,
   image_url,
   source_url,
+  image_license,
+  image_attribution,
   verification_status,
   product_type_id,
   product_type_classification_status,
   product_type_classification_basis,
   brand:brands!products_brand_id_fkey(name,name_ar),
+  data_source:data_sources!products_source_id_fkey(name,url,license,attribution),
   product_type:product_types!products_product_type_id_fkey(slug,name_ar,area_code)
 `;
 
@@ -255,7 +258,7 @@ function renderDetails(details) {
   const title = product.name_ar || product.name || "منتج بدون اسم";
   const brand = product.brand?.name_ar || product.brand?.name || "";
   const imageUrl = safeHttpUrl(product.image_url);
-  const sourceUrl = safeHttpUrl(product.source_url);
+  const sourceUrl = safeHttpUrl(product.source_url || product.data_source?.url);
   const timingLabel = timing ? (timingNames[timing.timing_class] || "راجعي تفاصيل التوقيت") : "";
   const periods = timing?.suggested_periods?.map((period) => periodNames[period] || period).map(escapeHtml).join("، ");
   const sunText = timing ? (sunNames[timing.sun_protection] || "راجعي تعليمات المنتج بشأن الشمس.") : "";
@@ -284,6 +287,11 @@ function renderDetails(details) {
         <li>السوق: ${escapeHtml(product.market || product.country_code || "غير محدد")}</li>
         <li>حالة التصنيف: ${product.product_type_classification_status === "reviewed" ? "مراجع" : product.product_type_classification_status === "suggested" ? "مقترح من فئة المصدر" : "غير مصنف"}</li>
       </ul>
+      <p>مصدر البيانات: ${escapeHtml(product.data_source?.name || "غير محدد")}</p>
+      ${product.data_source?.attribution ? `<p>نسبة المصدر: ${escapeHtml(product.data_source.attribution)}</p>` : ""}
+      ${product.data_source?.license ? `<p>ترخيص البيانات: ${escapeHtml(product.data_source.license)}</p>` : ""}
+      ${product.image_license ? `<p>ترخيص الصورة: ${escapeHtml(product.image_license)}</p>` : ""}
+      ${product.image_attribution ? `<p>نسبة الصورة: ${escapeHtml(product.image_attribution)}</p>` : ""}
       ${sourceUrl ? `<a class="source-link" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">عرض صفحة المصدر</a>` : ""}
     </section>
 
