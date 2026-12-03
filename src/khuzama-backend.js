@@ -68,11 +68,48 @@ export async function recordConsent(kind) {
   if (error) throw error;
 }
 
+// ---------- الموافقة الفعّالة ----------
+
+// يرجع true إذا كانت آخر موافقة على حفظ الإجابات غير مسحوبة.
+// RLS يفرض الشرط نفسه في قاعدة البيانات، وهذا الفحص يعطي رسالة واضحة في الواجهة.
+export async function hasActiveConsent(kind = 'store_answers') {
+  const user = await requireUser();
+  const { data, error } = await sb
+    .from('khuzama_consents')
+    .select('revoked_at')
+    .eq('user_id', user.id)
+    .eq('kind', kind)
+    .order('granted_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return !!data && data.revoked_at === null;
+}
+
+// سحب الموافقة: يسجل السحب ويحذف الإجابات المحفوظة على الخادم
+export async function revokeConsent(kind = 'store_answers') {
+  const user = await requireUser();
+  const { error: e1 } = await sb
+    .from('khuzama_consents')
+    .update({ revoked_at: new Date().toISOString() })
+    .eq('user_id', user.id)
+    .eq('kind', kind)
+    .is('revoked_at', null);
+  if (e1) throw e1;
+  if (kind === 'store_answers') {
+    const { error: e2 } = await sb.from('khuzama_answers').delete().eq('user_id', user.id);
+    if (e2) throw e2;
+  }
+}
+
 // ---------- الإجابات ----------
 
 // answers: كائن { question_key: value }
 export async function saveAnswers(answers) {
   const user = await requireUser();
+  if (!(await hasActiveConsent('store_answers'))) {
+    throw new Error('no active consent to store answers');
+  }
   const rows = Object.entries(answers).map(([question_key, value]) => ({
     user_id: user.id,
     question_key,

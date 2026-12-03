@@ -51,6 +51,28 @@ create table if not exists public.khuzama_consents (
   revoked_at timestamptz
 );
 
+-- ============ الموافقة الفعّالة ============
+-- تعيد true إذا كانت آخر موافقة من هذا النوع للمستخدم الحالي غير مسحوبة.
+create or replace function public.khuzama_has_consent(p_kind text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce(
+    (select c.revoked_at is null
+       from public.khuzama_consents c
+      where c.user_id = auth.uid() and c.kind = p_kind
+      order by c.granted_at desc
+      limit 1),
+    false
+  );
+$$;
+
+revoke all on function public.khuzama_has_consent(text) from public, anon;
+grant execute on function public.khuzama_has_consent(text) to authenticated;
+
 -- ============ الصلاحيات (RLS) ============
 alter table public.khuzama_profiles enable row level security;
 alter table public.khuzama_answers enable row level security;
@@ -62,8 +84,19 @@ alter table public.khuzama_consents enable row level security;
 create policy "own profile" on public.khuzama_profiles
   for all using (id = auth.uid()) with check (id = auth.uid());
 
-create policy "own answers" on public.khuzama_answers
-  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+-- الإجابات: القراءة والحذف للصاحب، والكتابة فقط بموافقة فعّالة على حفظ الإجابات
+create policy "read own answers" on public.khuzama_answers
+  for select using (user_id = auth.uid());
+
+create policy "delete own answers" on public.khuzama_answers
+  for delete using (user_id = auth.uid());
+
+create policy "insert answers with consent" on public.khuzama_answers
+  for insert with check (user_id = auth.uid() and public.khuzama_has_consent('store_answers'));
+
+create policy "update answers with consent" on public.khuzama_answers
+  for update using (user_id = auth.uid())
+  with check (user_id = auth.uid() and public.khuzama_has_consent('store_answers'));
 
 create policy "own routine" on public.khuzama_routines
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
