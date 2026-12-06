@@ -19,7 +19,9 @@ html{scroll-padding-top:132px;scroll-padding-bottom:176px}
 .kz .ib{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:#3F2B4E;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .kz .card{background:#F7F5FA;border:0;border-radius:16px;padding:16px 20px}
 .kz .bk{border:0;background:transparent;min-height:44px;padding-block:0 0;padding-inline:6px 10px;display:inline-flex;align-items:center;gap:2px;color:#675674;font-size:17px;font-weight:500;margin-inline-start:-8px}
-.kz .seg{display:flex;gap:2px;background:#F0EEF3;border-radius:12px;padding:2px}
+.kz .seg{display:flex;gap:2px;background:#F0EEF3;border-radius:12px;padding:2px;overflow-x:auto;scrollbar-width:none}
+.kz .seg::-webkit-scrollbar{display:none}
+.kz .row:has(>h1.pt){flex-wrap:wrap}
 .kz .dlseg{width:100%}
 .kz .seg-i{flex:1;min-height:44px;border:0;border-radius:10px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#3F2B4E;padding:0 8px}
 .kz .sw{width:51px;height:31px;border-radius:16px;padding:2px;display:flex;flex:none;transition:background-color 200ms cubic-bezier(.2,.7,.2,1)}
