@@ -1,7 +1,18 @@
+import React, { useEffect, useState } from 'react'
+import { KhuzamaApp } from './logic/KhuzamaApp.js'
+
+// ارتفاع الشاشة الفعلي بدل 874 الثابت في ملف التصميم
+function useViewportHeight() {
+  const [h, setH] = useState(() => (typeof window !== 'undefined' ? window.innerHeight : 874))
+  useEffect(() => {
+    const on = () => setH(window.innerHeight)
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return h
+}
+
 export default function App() {
-  return (
-    <div className="kz" dir="rtl">
-      <h1 className="h">خُزامى</h1>
-    </div>
-  )
+  const mh = useViewportHeight()
+  return <KhuzamaApp mh={mh} />
 }
