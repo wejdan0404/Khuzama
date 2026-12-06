@@ -12,6 +12,8 @@ const DATA_KEYS = [
 ]
 // حالة الحساب: تُحفظ على الجهاز فقط ولا تُنسخ
 const ACCT_KEYS = ['acct', 'aemail', 'asyAt']
+// إعدادات العرض في «حسابي»: حجم الخط، التباين العالي، تقليل الحركة، الاهتزاز
+const PREF_KEYS = ['tsz', 'hc', 'rm', 'hap']
 
 const pick = (state, keys) => {
   const out = {}
@@ -32,7 +34,8 @@ function load() {
 
 function save(state) {
   try {
-    window.localStorage.setItem(STORE_KEY, JSON.stringify({ ...pick(state, DATA_KEYS), ...pick(state, ACCT_KEYS) }))
+    const xp = pick((state && state.x) || {}, PREF_KEYS)
+    window.localStorage.setItem(STORE_KEY, JSON.stringify({ ...pick(state, DATA_KEYS), ...pick(state, ACCT_KEYS), xp }))
   } catch (e) {
     /* التخزين ممتلئ أو معطّل: التطبيق يكمل بدون حفظ */
   }
@@ -63,7 +66,11 @@ export class KhuzamaApp extends KhuzamaLogic {
   constructor(props) {
     super(props)
     const saved = load()
-    if (saved) this.state = { ...this.state, ...saved }
+    if (saved) {
+      const { xp, ...rest } = saved
+      this.state = { ...this.state, ...rest }
+      if (xp && typeof xp === 'object') this.state.x = { ...(this.state.x || {}), ...pick(xp, PREF_KEYS) }
+    }
   }
 
   componentDidMount() {
