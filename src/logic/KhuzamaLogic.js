@@ -348,7 +348,7 @@ const first=(sec==='hair'&&a.h1i==='p')?'ip':(sec==='hair'&&a.h1i==='m')?'i':a[{
 return {sec,flag,mixed:ids.some(i=>isU(a[i])),steps,summary:SUMM[sec][first]||SUMM[sec].u};
 }
 toAr(v){return String(v==null?'':v).replace(/[0-9]/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]);}
-aNorm(v){let d=String(v||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');if(d.startsWith('00966'))d=d.slice(5);else if(d.startsWith('966'))d=d.slice(3);if(d.startsWith('0'))d=d.slice(1);return d.slice(0,9);}
+aNorm(v){return String(v||'').trim().toLowerCase().slice(0,254);}
 toast(msg,undo,keep){clearTimeout(this._tt);this.setState({toast:{msg,undo,keep:!!keep}});if(!keep)this._tt=setTimeout(()=>this.setState({toast:null}),undo?8000:5000);}
 skRun(){clearTimeout(this._sk);const step=(n)=>{if(this.cur().screen!=='skproc')return;if(n>=3){const c2=this.cur();const r={id:'r'+Date.now(),d:c2.today,seed:((c2.sk.length*4+3)%9)+1};this.setState({sk:[...c2.sk,r],skid:r.id,screen:'skrep',skdel:false});try{window.scrollTo(0,0);}catch(e){}this.toast('اكتمل التحليل. حفظنا الرصد بلا صورة');return;}this.setState({skpg:n+1});this._sk=setTimeout(()=>step(n+1),800);};this._sk=setTimeout(()=>step(0),600);}
 xVals(c,H){
@@ -1236,22 +1236,22 @@ const fbMiss=[];if(!fbCat)fbMiss.push('نوع الملاحظة');if(fbLen===0)fb
 const fbFail=c.fbs==='fail'||(!!c.off&&c.fbs==='net');
 
 const acIn=c.acct==='in';
-const aD=this.aNorm(c.aph),aOk=/^5\d{8}$/.test(aD);
-const aMask=aD.length===9?(this.toAr('+966 ')+this.toAr(aD[0])+'•• ••• '+this.toAr(aD.slice(6))):'';
-const aMaskT=aMask||'رقم جوالك';
-const AERR={phone:'اكتبي رقم جوال سعودي صحيح: 9 أرقام تبدأ بالرقم 5.',net:'ما فيه اتصال بالإنترنت. تحتاجين الاتصال لتسجيل الدخول، وتقدرين تكمّلين كضيفة الحين.',none:'ما فيه حساب بهذا الرقم. تقدرين تنشئين حساب جديد.',send:'تعذّر إرسال الرمز. حاولي مرة أخرى بعد قليل.',wrong:'الرمز غير صحيح. تحقّقي منه وأعيدي المحاولة.',expired:'انتهت صلاحية الرمز. اطلبي رمزًا جديدًا.',many:'حاولتِ عدة مرات. انتظري قليلًا ثم اطلبي رمزًا جديدًا.'};
+const aD=this.aNorm(c.aph),aOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(aD);
+const aMask=aOk?(aD[0]+'•••'+aD.slice(aD.indexOf('@'))):'';
+const aMaskT=aMask||'بريدك';
+const AERR={phone:'اكتبي بريدًا إلكترونيًا صحيحًا، مثل name@example.com.',net:'ما فيه اتصال بالإنترنت. تحتاجين الاتصال لتسجيل الدخول، وتقدرين تكمّلين كضيفة الحين.',none:'ما فيه حساب بهذا البريد. تقدرين تنشئين حساب جديد.',send:'تعذّر إرسال الرمز. حاولي مرة أخرى بعد قليل.',wrong:'الرمز غير صحيح. تحقّقي منه وأعيدي المحاولة.',expired:'انتهت صلاحية الرمز. اطلبي رمزًا جديدًا.',many:'حاولتِ عدة مرات. انتظري قليلًا ثم اطلبي رمزًا جديدًا.'};
 const WIPE={faceOnly:false,x:{},v:{},av:[],avq:'',hv:[],hp:false,shr:null,ob:false,pv:null,pvh:[],nud:true,dl:'full',lsf:'all',lsk:null,lbc:null,rc:[],fc:false,ia:false,pf:'all',answers:{},routine:[],logs:[],ph:{},lib:[],jn:[],jp:[],sk:[],skid:null,jed:null,jpv:null,skex:null,tsp:'rep',qi:0,gateOk:false,age:null,rx:null,rxs:[],ack:[],fqm:{},rk:null,rsec:null,stkoff:false,clr:false,q:'',qs:'',ss:'idle'};
 const hasDev=c.routine.length+c.lib.length+c.logs.length+c.jn.length+c.jp.length+c.sk.length+(Object.keys(a).length>0?1:0)>0;
 const logDays=new Set(c.logs.map(l=>l.d)).size;
 const aGo=(sc,o)=>go(sc,{aerr:null,acode:'',...(o||{})});
 const aTick=()=>{clearInterval(this._ac);this._ac=setInterval(()=>{const st=this.state||{};if(st.screen!=='otp'){clearInterval(this._ac);return;}const n=(st.acd!==undefined?st.acd:45)-1;if(n<=0){clearInterval(this._ac);this.setState({acd:0});}else this.setState({acd:n});},1000);};
-const aSend=(flow)=>()=>{if(flow!=='del'&&!aOk){set({aerr:'phone'});return;}if(c.off){set({aerr:'net'});return;}set({screen:'otp',aflow:flow,aerr:null,acode:'',acd:45,adel:false});top();aTick();};
-const aEnter=(flow)=>()=>{if(c.off){set({aerr:'net'});return;}if(flow==='in'&&hasDev){set({acct:'in',screen:'merge',amo:'both',aerr:null});top();return;}set({acct:'in',screen:'account',asy:'ok',aerr:null});top();this.toast(flow==='up'?'أنشأنا حسابك':'سجّلنا دخولك');};
-const aVerify=()=>{const d=String(c.acode||'').replace(/\D/g,'');if(d.length!==6){set({aerr:'wrong'});return;}if(c.off){set({aerr:'net'});return;}clearInterval(this._ac);
+const aSend=(flow)=>()=>{if(flow!=='del'&&!aOk){set({aerr:'phone'});return;}if(c.off){set({aerr:'net'});return;}this.kzSend(flow,flow==='del'?(c.aemail||aD):aD,()=>{set({screen:'otp',aflow:flow,aerr:null,acode:'',acd:45,adel:false});top();aTick();});};
+const aEnter=(flow)=>()=>{if(c.off){set({aerr:'net'});return;}this.kzGoogle(flow);};
+const aVerify=()=>{const d=String(c.acode||'').replace(/\D/g,'');if(d.length!==6){set({aerr:'wrong'});return;}if(c.off){set({aerr:'net'});return;}clearInterval(this._ac);this.kzVerify(d,c.aflow,hasDev,()=>{
 if(c.aflow==='del'){set({...(c.adw?WIPE:{}),acct:'guest',aso:false,adel:false,adw:false,screen:'home',acode:'',aerr:null});top();this.toast(c.adw?'حذفنا حسابك ومسحنا بيانات هذا الجهاز':'حذفنا حسابك. بياناتك ما زالت على هذا الجهاز');return;}
 if(c.aflow==='in'&&hasDev&&!c.rs){set({acct:'in',screen:'merge',amo:'both',acode:'',aerr:null});top();return;}
-set({acct:'in',screen:'account',asy:'ok',rs:false,acode:'',aerr:null});top();this.toast(c.aflow==='up'?(hasDev?'أنشأنا حسابك ونسخنا بياناتك':'أنشأنا حسابك'):'سجّلنا دخولك');};
-const mgSample=[{k:'الروتين',v:'6 خطوات'},{k:'«منتجاتي»',v:'5 منتجات'},{k:'آخر تحديث',v:'قبل 3 أيام'}];
+set({acct:'in',screen:'account',asy:'ok',rs:false,acode:'',aerr:null});top();this.toast(c.aflow==='up'?(hasDev?'أنشأنا حسابك ونسخنا بياناتك':'أنشأنا حسابك'):'سجّلنا دخولك');});};
+const mgC=c.mgc||{};const mgSample=[{k:'الروتين',v:nTxt(mgC.r||0,'خطوة واحدة','خطوتان','خطوات','خطوة')},{k:'«منتجاتي»',v:nTxt(mgC.l||0,'منتج واحد','منتجان','منتجات','منتجًا')},{k:'آخر تحديث',v:mgC.at?new Date(mgC.at).toLocaleDateString('ar-SA-u-nu-latn'):'لا يوجد'}];
 const nZero=(n,a1,a2,a3,a4)=>n===0?'لا شيء':nTxt(n,a1,a2,a3,a4);const mgDevRows=[{k:'الروتين',v:nZero(c.routine.length,'خطوة واحدة','خطوتان','خطوات','خطوة')},{k:'«منتجاتي»',v:nZero(c.lib.length,'منتج واحد','منتجان','منتجات','منتجًا')},{k:'أيام في سجل التقدّم',v:nZero(logDays,'يوم واحد','يومان','أيام','يومًا')}];
 const MGO=[['both','ادمجي الاثنين','نجمع الروتين والمنتجات من الجهتين، وإن تكرر عنصر نُبقي نسخة واحدة.','ادمجي البيانات'],['cloud','استخدمي بيانات حسابي فقط','تحل محل ما على هذا الجهاز، ويُمسح من الجهاز.','استخدمي بيانات الحساب'],['device','استخدمي بيانات هذا الجهاز فقط','تحل محل ما في حسابك، وتُحذف نسخة الحساب.','استخدمي بيانات هذا الجهاز']];
 const mgCur=MGO.find(o=>o[0]===c.amo)||MGO[0];
@@ -1261,7 +1261,7 @@ const clockS=Math.max(0,Number(c.acd)||0);const otpClock='0:'+String(clockS).pad
 const aAcct=(acIn?'حسابي، مسجّلة الدخول':'حسابي، ضيفة');
 const swv=(on)=>({track:on?'#3F2B4E':'#948AA3',knob:on?'flex-end':'flex-start'});
 const sgOk=aOk&&c.acons;
-const sgMiss=[];if(!aOk)sgMiss.push('رقم الجوال');if(!c.acons)sgMiss.push('الموافقة على حفظ البيانات');
+const sgMiss=[];if(!aOk)sgMiss.push('البريد الإلكتروني');if(!c.acons)sgMiss.push('الموافقة على حفظ البيانات');
 const aErrKey=c.aerr&&AERR[c.aerr]?c.aerr:null;
 
 const segOpts=(list,cur,fn)=>list.map(([k,l])=>{const on=cur===k;return {label:l,on,sbg:on?'#FFFFFF':'transparent',sh:on?'0 1px 3px rgba(63,43,78,.2)':'none',fw:on?600:500,pick:()=>fn(k)};});
@@ -1318,18 +1318,18 @@ fbSend:()=>{if(fbMiss.length||fbBusy)return;if(c.off){set({fbs:'fail'});return;}
 isAccount:scr==='account',isSignin:scr==='signin',isSignup:scr==='signup',isOtp:scr==='otp',isMerge:scr==='merge',
 acIn,acGuest:!acIn,acSub:acIn?(asyExp?'بياناتك على هذا الجهاز. توقف النسخ إلى حسابك حتى تسجّلي الدخول.':'بياناتك تُنسخ إلى حسابك وتبقى على هذا الجهاز.'):'بياناتك على هذا الجهاز فقط.',acRowVal:acIn?'مسجّل':'ضيف',acAria:aAcct,acCur:scr==='account'?'page':'false',acBg:scr==='account'?'#EEE9F4':'transparent',acCol:scr==='account'?'#3F2B4E':'#675674',
 toAccount:go('account'),toSignin:aGo('signin'),toSignup:aGo('signup'),acBack:go('account'),guestGo:go('today',{aerr:null}),
-aph:aD,aphV:this.toAr(aD),acodeV:this.toAr(c.acode),aphBad:!!aErrKey,aErrOn:!!aErrKey,aErrText:aErrKey?AERR[aErrKey]:'',aMaskT,acode:c.acode,
+aph:aD,aphV:aD,acodeV:this.toAr(c.acode),aphBad:!!aErrKey,aErrOn:!!aErrKey,aErrText:aErrKey?AERR[aErrKey]:'',aMaskT,acode:c.acode,
 onAph:(e)=>set({aph:this.aNorm(e&&e.target?e.target.value:''),aerr:null}),onCode:(e)=>set({acode:String(e&&e.target?e.target.value:'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'').slice(0,6),aerr:null}),
 siSend:aSend('in'),suSend:aSend('up'),apIn:aEnter('in'),apUp:aEnter('up'),
 toggleAge:()=>set({aage:!c.aage}),toggleCons:()=>set({acons:!c.acons}),ageTrack:swv(c.aage).track,ageKnob:swv(c.aage).knob,consTrack:swv(c.acons).track,consKnob:swv(c.acons).knob,aage:c.aage,acons:c.acons,
-suOff:!sgOk,apSuOff:!c.acons,suHint:sgMiss.length?'يتبقى: '+sgMiss.join('، ')+'.':'سنرسل رمزًا إلى جوالك للتأكيد.',
+suOff:!sgOk,apSuOff:!c.acons,suHint:sgMiss.length?'يتبقى: '+sgMiss.join('، ')+'.':'سنرسل رمزًا إلى بريدك للتأكيد.',
 otpTitle:c.aflow==='del'?'أكّدي حذف الحساب':'أدخلي رمز التحقق',otpDel:c.aflow==='del',otpCta:c.aflow==='del'?'احذفي حسابي':'تأكيد',otpOff:String(c.acode||'').length!==6,otpGo:aVerify,
-otpWait:clockS>0,otpCan:clockS===0,otpClock,otpResend:()=>{if(c.off){set({aerr:'net'});return;}set({acd:45,aerr:null,acode:''});aTick();this.toast('أرسلنا رمزًا جديدًا');},
-otpBack:c.aflow==='del'?go('account',{aerr:null,acode:''}):c.aflow==='up'?aGo('signup'):aGo('signin'),otpChange:c.aflow==='del'?'إلغاء':'غيّري الرقم',
-mgDev:mgDevRows,mgCloud:mgSample,mgOpts,mgWarn:c.amo!=='both',mgWarnText:'هذا الخيار يحذف بيانات لا يمكن استرجاعها.',mgCta:mgCur[3],mgDo:()=>{if(c.amo==='cloud'){set({...WIPE,screen:'account',asy:'ok'});top();this.toast('نستخدم الحين بيانات حسابك على هذا الجهاز');return;}set({screen:'account',asy:'ok'});top();this.toast(c.amo==='both'?'دمجنا بياناتك':'استبدلنا بيانات حسابك ببيانات هذا الجهاز');},
-syncIcon:(asyFail||asyExp)?'#i-alert':asyBusy?'#i-pause':'#i-check',syncText:asyExp?'انتهت جلستك، فتوقف النسخ. بياناتك ما زالت على هذا الجهاز. سجّلي الدخول من جديد لاستئنافه.':asyFail?'تعذّر النسخ. نعيد المحاولة عند عودة الاتصال، وبياناتك ما زالت على هذا الجهاز.':asyBusy?'جارٍ النسخ إلى حسابك.':'آخر نسخ: اليوم، 9:41. نسخ تلقائي عند كل تغيير.',syncBusy:asyBusy,syncLabel:asyBusy?'جارٍ النسخ':'انسخي الحين',asyFail,asyExp,notExp:!asyExp,reSign:()=>{go('signin',{aerr:null,acode:'',aflow:'in',rs:true})();},
-syncNow:()=>{if(c.off){set({asy:'fail'});return;}set({asy:'busy'});clearTimeout(this._as);this._as=setTimeout(()=>{set({asy:'ok'});this.toast('تم النسخ إلى حسابك');},1200);},
-asoOn:!!c.aso&&acIn,soOpen:()=>set({aso:true}),soCancel:()=>set({aso:false}),soKeep:()=>{set({acct:'guest',aso:false,screen:'account'});this.toast('سجّلنا خروجك. بياناتك ما زالت على هذا الجهاز');},soWipe:()=>{set({...WIPE,acct:'guest',aso:false,screen:'account'});this.toast('سجّلنا خروجك ومسحنا هذا الجهاز. نسختك باقية في حسابك');},
+otpWait:clockS>0,otpCan:clockS===0,otpClock,otpResend:()=>{if(c.off){set({aerr:'net'});return;}this.kzSend(c.aflow,c.aflow==='del'?(c.aemail||aD):aD,()=>{set({acd:45,aerr:null,acode:''});aTick();this.toast('أرسلنا رمزًا جديدًا');});},
+otpBack:c.aflow==='del'?go('account',{aerr:null,acode:''}):c.aflow==='up'?aGo('signup'):aGo('signin'),otpChange:c.aflow==='del'?'إلغاء':'غيّري البريد',
+mgDev:mgDevRows,mgCloud:mgSample,mgOpts,mgWarn:c.amo!=='both',mgWarnText:'هذا الخيار يحذف بيانات لا يمكن استرجاعها.',mgCta:mgCur[3],mgDo:()=>{this.kzMerge(c.amo,()=>{top();this.toast(c.amo==='cloud'?'نستخدم الحين بيانات حسابك على هذا الجهاز':c.amo==='both'?'دمجنا بياناتك':'استبدلنا بيانات حسابك ببيانات هذا الجهاز');});},
+syncIcon:(asyFail||asyExp)?'#i-alert':asyBusy?'#i-pause':'#i-check',syncText:asyExp?'انتهت جلستك، فتوقف النسخ. بياناتك ما زالت على هذا الجهاز. سجّلي الدخول من جديد لاستئنافه.':asyFail?'تعذّر النسخ. نعيد المحاولة عند عودة الاتصال، وبياناتك ما زالت على هذا الجهاز.':asyBusy?'جارٍ النسخ إلى حسابك.':(c.asyAt?'آخر نسخ: '+new Date(c.asyAt).toLocaleString('ar-SA-u-nu-latn',{dateStyle:'medium',timeStyle:'short'})+'. نسخ تلقائي عند كل تغيير.':'لم ننسخ شيئًا بعد. نسخ تلقائي عند كل تغيير.'),syncBusy:asyBusy,syncLabel:asyBusy?'جارٍ النسخ':'انسخي الحين',asyFail,asyExp,notExp:!asyExp,reSign:()=>{go('signin',{aerr:null,acode:'',aflow:'in',rs:true})();},
+syncNow:()=>{if(c.off){set({asy:'fail'});return;}this.kzPush(true);},
+asoOn:!!c.aso&&acIn,soOpen:()=>set({aso:true}),soCancel:()=>set({aso:false}),soKeep:()=>{this.kzOut();set({acct:'guest',aso:false,screen:'account'});this.toast('سجّلنا خروجك. بياناتك ما زالت على هذا الجهاز');},soWipe:()=>{this.kzOut();set({...WIPE,acct:'guest',aso:false,screen:'account'});this.toast('سجّلنا خروجك ومسحنا هذا الجهاز. نسختك باقية في حسابك');},
 adelOn:!!c.adel&&acIn,delOpen:()=>set({adel:true}),delCancel:()=>set({adel:false,adw:false}),delGo:aSend('del'),adw:c.adw,adwToggle:()=>set({adw:!c.adw}),adwTrack:swv(c.adw).track,adwKnob:swv(c.adw).knob,
 homeFoot:acIn?'ما تدخلينه يُنسخ إلى حسابك.':'',hasFoot:!!acIn,demoRows:[['غسول لطيف','صباحًا','#i-wash'],['مرطّب خفيف','صباحًا ومساءً','#i-jar'],['واقي شمس','في النهار','#i-sun']].map(([tt,w,ic],k)=>{const on=(c.demo||[]).includes(k);return {t:tt,w,ic,on,bg:on?'#F3F0F8':'#FFFFFF',bc:on?'#3F2B4E':'#8A7F96',fill:on?'#3F2B4E':'transparent',tog:()=>set({demo:on?c.demo.filter(x=>x!==k):[...(c.demo||[]),k]})};}),splH:Math.max(420,(Number(P.mh)||874)-110)+'px',splashGo:()=>{clearTimeout(this._spl);this._spl=null;set({screen:'intro',ip:0});top();},ip0:(c.ip||0)===0,ip1:false,ip2:c.ip===1,ip3:c.ip===2,ipPrevVis:(c.ip||0)>0?'visible':'hidden',introPrev:()=>set({ip:Math.max(0,(c.ip||0)-1)}),introSkip:go('home'),introNext:(c.ip||0)>=2?go('home'):()=>set({ip:(c.ip||0)+1}),ipCta:(c.ip||0)>=2?'يلا نبدأ':'التالي',ipCtaIc:(c.ip||0)>=2?'#i-sparkle':'#i-chevron',introDots:[0,1,2].map(k=>({aria:'الصفحة '+(k+1)+' من 3',cur:(c.ip||0)===k?'step':'false',w:(c.ip||0)===k?'24px':'8px',bg:(c.ip||0)===k?'#3F2B4E':'#CFC6DA',go:()=>set({ip:k})})),rtHowOn:!!c.rth,rtHowTog:()=>set({rth:!c.rth}),demoN:(c.demo||[]).length,demoW:Math.round((c.demo||[]).length/3*100)+'%',demoAll:(c.demo||[]).length===3,homeFeats:[{ic:'#i-sparkle',t:'أسئلة قليلة وسريعة',d:'وتطلع لك خطواتك على طول'},{ic:'#i-info',t:'سبب لكل خطوة',d:'تفهمين ليش تستخدمين كل منتج'},{ic:'#i-today',t:'يومك مرتّب',d:'تأشّرين على خطواتك وتشوفين تقدّمك'}],
 revNote:acIn?'تُحفظ إجاباتك على هذا الجهاز وفي حسابك.':'تبقى إجاباتك على هذا الجهاز ولا تُرسَل إلى أي مكان.',
