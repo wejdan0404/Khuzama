@@ -1,8 +1,18 @@
-import { KhuzamaLogic } from './KhuzamaLogic.js'
+import { KhuzamaLogic, registerCatalogProduct } from './KhuzamaLogic.js'
+import * as CAT from '../backend/catalog.js'
 import * as A from '../backend/auth.js'
 
 // الحفظ على الجهاز (localStorage) دائمًا. إن سجّلت المستخدمة دخولها ووافقت، تُنسخ البيانات نفسها إلى حسابها.
 const STORE_KEY = 'khuzama:v1'
+// نسخة محلية من سجلات الكتالوج التي ظهرت للمستخدمة، حتى تبقى منتجاتها المضافة بعد التحديث
+const CAT_KEY = 'khuzama:catalog'
+const CAT_MAX = 400
+function loadCat() {
+  try { const a = JSON.parse(window.localStorage.getItem(CAT_KEY) || '[]'); return Array.isArray(a) ? a : [] } catch (e) { return [] }
+}
+function saveCat(list) {
+  try { window.localStorage.setItem(CAT_KEY, JSON.stringify(list.slice(-CAT_MAX))) } catch (e) { /* ignore */ }
+}
 const PENDING_KEY = 'khuzama:pending-oauth'
 // بيانات المستخدمة التي تُنسخ إلى الحساب
 const DATA_KEYS = [
@@ -65,6 +75,8 @@ const hasData = (d) => !!d && Object.keys(d).length > 0
 export class KhuzamaApp extends KhuzamaLogic {
   constructor(props) {
     super(props)
+    this._cat = loadCat()
+    this._cat.forEach(registerCatalogProduct)
     const saved = load()
     if (saved) {
       const { xp, ...rest } = saved
@@ -88,6 +100,11 @@ export class KhuzamaApp extends KhuzamaLogic {
 
   componentDidUpdate(prevProps, prevState) {
     save(this.state)
+    const q = String(this.state.qs || '').trim()
+    if (q !== String((prevState && prevState.qs) || '').trim() && q.length >= 2) {
+      clearTimeout(this._catT)
+      this._catT = setTimeout(() => this.kzSearch(q), 350)
+    }
     if (this.state.acct === 'in' && !this._pulling) {
       const a = JSON.stringify(pick(this.state, DATA_KEYS))
       if (this._lastPushed !== undefined && a !== this._lastPushed) {
@@ -95,6 +112,38 @@ export class KhuzamaApp extends KhuzamaLogic {
         this._push = setTimeout(() => this.kzPush(false), 1500)
       }
     }
+  }
+
+  // ---- الكتالوج الحي ----
+
+  kzKeep(recs) {
+    const ids = new Set(recs.map((r) => r.p.id))
+    this._cat = [...this._cat.filter((r) => !ids.has(r.p.id)), ...recs]
+    saveCat(this._cat)
+  }
+
+  kzSearch(q) {
+    CAT.searchCatalog(q)
+      .then((rows) => {
+        if (String(this.state.qs || '').trim() !== q) return
+        const recs = rows.map(CAT.toProduct)
+        recs.forEach(registerCatalogProduct)
+        this.kzKeep(recs)
+        this.setState({ catN: (this.state.catN || 0) + 1, catErr: false })
+      })
+      .catch(() => this.setState({ catErr: true }))
+  }
+
+  kzBarcode(code) {
+    const done = () => this.setState({ sn: 'res' })
+    CAT.barcodeCatalog(code)
+      .then((rows) => {
+        const recs = rows.map(CAT.toProduct)
+        recs.forEach(registerCatalogProduct)
+        this.kzKeep(recs)
+        done()
+      })
+      .catch(done)
   }
 
   // ---- عمليات الحساب (تُستدعى من KhuzamaLogic) ----
