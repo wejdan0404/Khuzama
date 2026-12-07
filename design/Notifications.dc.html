@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>التنبيهات · إعدادات واضحة وهادئة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.card{background:#FFFFFF;border:1px solid #E2DAEA;border-radius:16px;padding:20px}
+h3{margin:0;font-size:17px;font-weight:600;color:#3F2B4E}
+.muted{color:#675674;font-size:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #E2DAEA}
+.row:last-child{border-bottom:0}
+.sw{width:44px;height:26px;border-radius:999px;background:#C7BAD9;position:relative;flex:none}
+.sw.on{background:#77629A}
+.sw::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF}
+.sw.on::after{right:auto;left:3px}
+.chip{display:inline-flex;padding:4px 10px;border-radius:999px;background:#EEE9F4;color:#3F2B4E;font-size:12px;font-weight:600}
+</style>
+</helmet>
+<div dir="rtl" style="width:1766px;box-sizing:border-box;padding:40px;background:#FFFFFF;font-family:'Thmanyah Sans','IBM Plex Sans Arabic',system-ui,sans-serif">
+
+<div style="margin-bottom:20px">
+  <h1 style="margin:0;font-size:24px;color:#3F2B4E">التنبيهات · إعدادات واضحة وهادئة</h1>
+  <p class="muted" style="margin:6px 0 0">كل تنبيه واضح الغرض. ما نرسل تنبيهات تسويقية. أوقات هادئة اختيارية.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,870px);gap:26px;align-items:start">
+
+  <!-- Routine reminders -->
+  <div class="card">
+    <h3>تذكيرات الروتين</h3>
+    <div class="row">
+      <div>
+        <strong>روتين الصباح</strong>
+        <div class="muted" style="font-size:13px">7:00 ص · كل يوم</div>
+      </div>
+      <div class="sw on" aria-label="مُفعّل"></div>
+    </div>
+    <div class="row">
+      <div>
+        <strong>روتين الليل</strong>
+        <div class="muted" style="font-size:13px">10:30 م · كل يوم</div>
+      </div>
+      <div class="sw on"></div>
+    </div>
+    <div class="row">
+      <div>
+        <strong>ماسك أسبوعي</strong>
+        <div class="muted" style="font-size:13px">الجمعة · 8:00 م</div>
+      </div>
+      <div class="sw"></div>
+    </div>
+  </div>
+
+  <!-- Shelf alerts -->
+  <div class="card">
+    <h3>تنبيهات الرف</h3>
+    <div class="row">
+      <div>
+        <strong>قرب انتهاء PAO</strong>
+        <div class="muted" style="font-size:13px">عند 20٪ متبقّي</div>
+      </div>
+      <div class="sw on"></div>
+    </div>
+    <div class="row">
+      <div>
+        <strong>انتهى PAO</strong>
+        <div class="muted" style="font-size:13px">مرة واحدة فقط لكل عبوة</div>
+      </div>
+      <div class="sw on"></div>
+    </div>
+    <div class="row">
+      <div>
+        <strong>منتج في القائمة</strong>
+        <div class="muted" style="font-size:13px">تذكير أسبوعي إذا بقي &gt; 14 يوم</div>
+      </div>
+      <div class="sw"></div>
+    </div>
+  </div>
+
+  <!-- Safety -->
+  <div class="card">
+    <h3>السلامة</h3>
+    <div class="row">
+      <div>
+        <strong>تعارض مكوّنات</strong>
+        <div class="muted" style="font-size:13px">فور إضافة منتج جديد للروتين</div>
+      </div>
+      <div class="sw on"></div>
+    </div>
+    <div class="row">
+      <div>
+        <strong>منتج موصوف من طبيب</strong>
+        <div class="muted" style="font-size:13px">تذكير بسؤال الطبيب قبل أي إضافة</div>
+      </div>
+      <div class="sw on"></div>
+    </div>
+    <p class="muted" style="margin:14px 0 0;font-size:12px">ملاحظات السلامة لا تُغلق بالكامل — دائمًا تظهر داخل التطبيق، حتى لو أغلقت الإشعار.</p>
+  </div>
+
+  <!-- Quiet hours -->
+  <div class="card">
+    <h3>الأوقات الهادئة</h3>
+    <div class="row">
+      <div>
+        <strong>تفعيل الأوقات الهادئة</strong>
+        <div class="muted" style="font-size:13px">لا إشعارات بين هذي الساعات</div>
+      </div>
+      <div class="sw on"></div>
+    </div>
+    <div class="row">
+      <div>من</div>
+      <div><strong>11:00 م</strong></div>
+    </div>
+    <div class="row">
+      <div>إلى</div>
+      <div><strong>7:00 ص</strong></div>
+    </div>
+    <p class="muted" style="margin:14px 0 0;font-size:12px">تنبيهات السلامة تظهر دائمًا، حتى في الأوقات الهادئة.</p>
+  </div>
+
+</div>
+
+<div style="margin-top:24px;padding:16px 20px;background:#FFFFFF;border:1px dashed #B9AEC6;border-radius:12px">
+  <p class="muted" style="margin:0"><strong style="color:#3F2B4E">قاعدة التصميم:</strong> صفر إشعارات تسويقية. صفر «تحسّن نتائجك مع اشتراك». كل تنبيه يحمل سببًا واضحًا من بيانات المستخدم. المستخدم يقدر يُطفئ أي شيء إلا تنبيهات السلامة الحرجة.</p>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1766,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

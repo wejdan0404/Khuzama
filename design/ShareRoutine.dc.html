@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مشاركة الروتين والقائمة · خاص</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.card{background:#FFFFFF;border:1px solid #E2DAEA;border-radius:16px;padding:20px}
+h3{margin:0;font-size:17px;font-weight:600;color:#3F2B4E}
+.muted{color:#675674;font-size:14px}
+.chip{display:inline-flex;padding:4px 10px;border-radius:999px;background:#EEE9F4;color:#3F2B4E;font-size:12px;font-weight:600}
+.chip-ok{background:#E7F3E8;color:#3B6D4E}
+.chip-off{background:#FFFFFF;color:#675674}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #E2DAEA}
+.row:last-child{border-bottom:0}
+.btn{min-height:40px;padding:0 14px;border-radius:14px;border:1.5px solid #77629A;background:#FFFFFF;color:#3F2B4E;font-weight:600}
+.btn-p{background:#77629A;color:#F8F4EE;border:0}
+</style>
+</helmet>
+<div dir="rtl" style="width:1766px;box-sizing:border-box;padding:40px;background:#FFFFFF;font-family:'Thmanyah Sans','IBM Plex Sans Arabic',system-ui,sans-serif">
+
+<div style="margin-bottom:20px">
+  <h1 style="margin:0;font-size:24px;color:#3F2B4E">مشاركة الروتين والقائمة</h1>
+  <p class="muted" style="margin:6px 0 0">تختار بالضبط إيش تشارك. رابط مؤقت أو ملف. لا حساب لازم على اللي يستلم.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3, 568px);gap:26px">
+
+  <!-- Share: routine -->
+  <div class="card">
+    <h3>شارك روتينك</h3>
+    <p class="muted" style="margin:6px 0 14px">صيدلانية أو أم أو صديقة — تراه بشكل جميل بدون التفاصيل اللي ما اخترت تشاركها.</p>
+    <div class="row"><span>المنتجات والترتيب</span><span class="chip chip-ok">يُشارك</span></div>
+    <div class="row"><span>مكوّنات كل منتج</span><span class="chip chip-ok">يُشارك</span></div>
+    <div class="row"><span>ملف البشرة والحساسيات</span><span class="chip chip-off">ما يُشارك</span></div>
+    <div class="row"><span>ملاحظاتك الخاصة</span><span class="chip chip-off">ما يُشارك</span></div>
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="btn btn-p" style="flex:1">رابط مؤقت (7 أيام)</button>
+      <button class="btn">PDF</button>
+    </div>
+  </div>
+
+  <!-- Share: shopping list -->
+  <div class="card">
+    <h3>شارك قائمة المشتريات</h3>
+    <p class="muted" style="margin:6px 0 14px">أخوك راح للصيدلية؟ أرسله القائمة مباشرة.</p>
+    <div class="row"><span>المنتجات والكميات</span><span class="chip chip-ok">يُشارك</span></div>
+    <div class="row"><span>الأولوية</span><span class="chip chip-ok">يُشارك</span></div>
+    <div class="row"><span>الأسعار المسجّلة</span><span class="chip chip-ok">يُشارك</span></div>
+    <div class="row"><span>المجموع المتوقع</span><span class="chip chip-ok">يُشارك</span></div>
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="btn btn-p" style="flex:1">نسخ النص</button>
+      <button class="btn">واتساب</button>
+    </div>
+  </div>
+
+  <!-- Share: compare report -->
+  <div class="card">
+    <h3>شارك مقارنة منتج</h3>
+    <p class="muted" style="margin:6px 0 14px">تتردد بين منتجين؟ أرسل المقارنة لمختص.</p>
+    <div class="row"><span>المنتجان</span><span class="chip chip-ok">يُشارك</span></div>
+    <div class="row"><span>نقاط الفحوص السبعة</span><span class="chip chip-ok">يُشارك</span></div>
+    <div class="row"><span>ملفك الشخصي</span><span class="chip chip-off">ما يُشارك</span></div>
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="btn btn-p" style="flex:1">رابط مؤقت</button>
+      <button class="btn">PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:32px">
+  <h2 style="font-size:18px;color:#3F2B4E;margin:0 0 12px">قواعد الخصوصية</h2>
+  <div style="display:grid;grid-template-columns:repeat(2, 870px);gap:26px">
+    <div class="card">
+      <h3 style="margin-bottom:8px">الرابط المؤقت</h3>
+      <p class="muted">ينتهي تلقائيًا بعد 7 أيام. تقدر تُلغيه قبل كذا من «حسابي ← الروابط المُشاركة». البيانات تُحذف من السيرفر لحظة الإلغاء.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:8px">PDF وَصُور</h3>
+      <p class="muted">يُنشأ على جوالك مباشرة. ما يمر بالسيرفر. تقدر تفتحه بلا نت.</p>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:24px;padding:16px 20px;background:#FFFFFF;border:1px dashed #B9AEC6;border-radius:12px">
+  <p class="muted" style="margin:0"><strong style="color:#3F2B4E">قاعدة التصميم:</strong> المستخدم يرى بالضبط إيش يُشارك قبل ما يشارك. لا «شارك الكل» بزر واحد — كل حقل حسّاس يحتاج قرار صريح.</p>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1766,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المجموعات · تنظيم الرف بذوقك</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.card{background:#FFFFFF;border:1px solid #E2DAEA;border-radius:16px;padding:20px}
+h3{margin:0;font-size:17px;font-weight:600;color:#3F2B4E}
+.muted{color:#675674;font-size:14px}
+.group{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#F7F3FF;border-radius:12px;border:1px solid #E2DAEA}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.pill{display:inline-flex;padding:4px 10px;border-radius:999px;background:#EEE9F4;color:#3F2B4E;font-size:12px;font-weight:600}
+.btn{min-height:40px;padding:0 14px;border-radius:14px;border:1.5px solid #77629A;background:#FFFFFF;color:#3F2B4E;font-weight:600}
+</style>
+</helmet>
+<div dir="rtl" style="width:1766px;box-sizing:border-box;padding:40px;background:#FFFFFF;font-family:'Thmanyah Sans','IBM Plex Sans Arabic',system-ui,sans-serif">
+
+<div style="margin-bottom:20px">
+  <h1 style="margin:0;font-size:24px;color:#3F2B4E">المجموعات · تنظيم الرف بذوقك</h1>
+  <p class="muted" style="margin:6px 0 0">تعمل مجموعات بأسماء على مزاجك: «روتيني الصباحي»، «منتجات حجي»، «لمّا أسافر». منتج واحد يدخل عدة مجموعات.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:568px 1174px;gap:26px;align-items:start">
+
+  <!-- Groups list -->
+  <div class="card">
+    <h3 style="margin-bottom:14px">مجموعاتي</h3>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="group">
+        <div class="dot" style="background:#C98E3F"></div>
+        <div style="flex:1">
+          <strong>روتين الصباح</strong>
+          <div class="muted" style="font-size:12px">5 منتجات</div>
+        </div>
+        <span class="pill">يومي</span>
+      </div>
+      <div class="group">
+        <div class="dot" style="background:#77629A"></div>
+        <div style="flex:1">
+          <strong>روتين الليل</strong>
+          <div class="muted" style="font-size:12px">7 منتجات</div>
+        </div>
+        <span class="pill">يومي</span>
+      </div>
+      <div class="group">
+        <div class="dot" style="background:#6E724F"></div>
+        <div style="flex:1">
+          <strong>السفر</strong>
+          <div class="muted" style="font-size:12px">4 منتجات · عبوات صغيرة</div>
+        </div>
+        <span class="pill">حسب الحاجة</span>
+      </div>
+      <div class="group">
+        <div class="dot" style="background:#8A3B52"></div>
+        <div style="flex:1">
+          <strong>مشاكل البشرة</strong>
+          <div class="muted" style="font-size:12px">3 منتجات · حبوب وحساسية</div>
+        </div>
+        <span class="pill">عند الحاجة</span>
+      </div>
+      <div class="group" style="background:#FFFFFF;border-style:dashed">
+        <div class="dot" style="background:#C7BAD9"></div>
+        <div style="flex:1;color:#675674">+ أضف مجموعة جديدة</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group detail -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div>
+        <h3 style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:#C98E3F;width:16px;height:16px"></span>روتين الصباح</h3>
+        <p class="muted" style="margin:4px 0 0">5 منتجات · آخر استعمال: اليوم</p>
+      </div>
+      <button class="btn">عدّل</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:12px;margin-bottom:20px">
+      <div style="aspect-ratio:1;background:#EEE9F4;border-radius:12px;display:grid;place-items:center;font-size:12px;color:#3F2B4E;text-align:center;padding:8px">غسول<br>لطيف</div>
+      <div style="aspect-ratio:1;background:#EEE9F4;border-radius:12px;display:grid;place-items:center;font-size:12px;color:#3F2B4E;text-align:center;padding:8px">تونر<br>مرطّب</div>
+      <div style="aspect-ratio:1;background:#EEE9F4;border-radius:12px;display:grid;place-items:center;font-size:12px;color:#3F2B4E;text-align:center;padding:8px">سيروم<br>فيتامين C</div>
+      <div style="aspect-ratio:1;background:#EEE9F4;border-radius:12px;display:grid;place-items:center;font-size:12px;color:#3F2B4E;text-align:center;padding:8px">كريم<br>ترطيب</div>
+      <div style="aspect-ratio:1;background:#EEE9F4;border-radius:12px;display:grid;place-items:center;font-size:12px;color:#3F2B4E;text-align:center;padding:8px">واقي<br>شمس</div>
+    </div>
+
+    <div style="padding:14px;background:#F7F3FF;border-radius:10px;margin-bottom:14px">
+      <p class="muted" style="margin:0"><strong style="color:#3F2B4E">نصيحة من التصميم:</strong> المنتجات مرتّبة بالترتيب الصحيح للاستعمال. تقدر تسحب لتعيد الترتيب.</p>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn" style="flex:1">ابدأ الآن</button>
+      <button class="btn" style="flex:1">شارك</button>
+      <button class="btn" style="flex:1">افحص توافق</button>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:24px;padding:16px 20px;background:#FFFFFF;border:1px dashed #B9AEC6;border-radius:12px">
+  <p class="muted" style="margin:0"><strong style="color:#3F2B4E">قاعدة التصميم:</strong> المجموعات اختيارية. من غير مجموعات، الرف يشتغل عادي. أضفت مجموعة واحدة؟ تظهر لك كفلتر، ما تستبدل التصنيف الأصلي. منتج يدخل أكثر من مجموعة بلا تكرار نسخة منه.</p>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1766,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>منتجاتي: الحالات والتصفية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width:2194px;box-sizing:border-box;padding:40px;display:flex;gap:26px;align-items:flex-start;background:#FFFFFF;font-family:'Thmanyah Sans','IBM Plex Sans Arabic',system-ui,sans-serif">
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">منتجاتي: كل الحالات</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="products" ptab="mine" rt="plan" lib="1" lstat="p6:want,p10:bad" mh="1750" hint-size="402px,1750px"></dc-import></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">تصفية: في قائمتي</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="products" ptab="mine" rt="plan" lib="1" lstat="p6:want,p10:bad" lsf="want" mh="1750" hint-size="402px,1750px"></dc-import></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">تصفية بلا منتجات</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="products" ptab="mine" rt="plan" lib="1" lstat="p6:want" lsf="bad" mh="1750" hint-size="402px,1750px"></dc-import></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">ورقة تغيير الحالة</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="products" ptab="mine" rt="plan" lib="1" lstat="p6:want,p10:bad" lsk="p:p6" mh="1750" hint-size="402px,1750px"></dc-import></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">قائمتي فارغة</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="products" ptab="mine" mh="1750" hint-size="402px,1750px"></dc-import></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2194,"height":1920}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

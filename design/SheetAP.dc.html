@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الحساب: رمز التحقق والدمج</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div dir="rtl" style="width:3050px;box-sizing:border-box;padding:40px;display:flex;gap:26px;align-items:flex-start;background:#FFFFFF;font-family:'Thmanyah Sans','IBM Plex Sans Arabic',system-ui,sans-serif">
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">رمز التحقق</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="otp" aph="500000421" acd="37" mh="1070" hint-size="402px,1070px"></dc-import></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">الرمز غير صحيح</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="otp" aph="500000421" acode="123456" aerr="wrong" acd="12" mh="1070" hint-size="402px,1070px"></dc-import></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">انتهت صلاحية الرمز</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="otp" aph="500000421" acode="123456" aerr="expired" acd="0" mh="1070" hint-size="402px,1070px"></dc-import></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">محاولات كثيرة</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="otp" aph="500000421" acode="123456" aerr="many" acd="0" mh="1070" hint-size="402px,1070px"></dc-import></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">ما فيه حساب بهذا الرقم</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="signin" aph="500000421" aerr="none" mh="1070" hint-size="402px,1070px"></dc-import></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">دمج البيانات: ادمج الاثنين</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="merge" acct="in" aph="500000421" rt="plan" lib="1" mh="1070" hint-size="402px,1070px"></dc-import></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;width:402px;flex:none"><p style="margin:0;font-size:15px;font-weight:600;color:#3F2B4E">دمج البيانات: خيار يحذف</p><div style="border:1px solid #E2DAEA;border-radius:44px;overflow:hidden;background:#FFFFFF;box-shadow:0 6px 24px rgba(63,43,78,.10)"><dc-import name="Main" start="merge" acct="in" aph="500000421" rt="plan" lib="1" amo="device" mh="1070" hint-size="402px,1070px"></dc-import></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3050,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

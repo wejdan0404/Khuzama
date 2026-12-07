@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تجربتي · تتبّع تجربة المنتج</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.card{background:#FFFFFF;border:1px solid #E2DAEA;border-radius:16px;padding:20px}
+h3{margin:0;font-size:17px;font-weight:600;color:#3F2B4E}
+.muted{color:#675674;font-size:14px}
+.chip{display:inline-flex;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#EEE9F4;color:#3F2B4E}
+.star{color:#C98E3F;font-size:18px}
+.timeline{display:flex;gap:4px;align-items:flex-end;height:60px}
+.bar{flex:1;background:#77629A;border-radius:4px 4px 0 0;min-height:4px}
+.b50{background:#C7BAD9}
+</style>
+</helmet>
+<div dir="rtl" style="width:1766px;box-sizing:border-box;padding:40px;background:#FFFFFF;font-family:'Thmanyah Sans','IBM Plex Sans Arabic',system-ui,sans-serif">
+
+<div style="margin-bottom:20px">
+  <h1 style="margin:0;font-size:24px;color:#3F2B4E">تجربتي · تتبّع تجربة المنتج</h1>
+  <p class="muted" style="margin:6px 0 0">تقييم أسبوعي بسيط. أنت ترى تطوّر تجربتك، ونربطها بمراحل روتينك.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:568px 1174px;gap:26px;align-items:start">
+
+  <!-- Weekly rating card -->
+  <div class="card">
+    <h3>كيف جاك هذا الأسبوع؟</h3>
+    <p class="muted" style="margin:6px 0 16px">غسول الوجه · الأسبوع 5 من استعمالك</p>
+    <div style="display:flex;gap:12px;margin-bottom:18px">
+      <button style="flex:1;min-height:60px;border-radius:14px;border:1.5px solid #77629A;background:#FFFFFF;color:#3F2B4E;font-weight:600;font-size:15px">عادي<br><span style="font-weight:400;font-size:13px;color:#675674">ما حسّيت فرق</span></button>
+      <button style="flex:1;min-height:60px;border-radius:14px;border:1.5px solid #77629A;background:#EEE9F4;color:#3F2B4E;font-weight:600;font-size:15px">عجبني<br><span style="font-weight:400;font-size:13px;color:#675674">فرق واضح</span></button>
+      <button style="flex:1;min-height:60px;border-radius:14px;border:1.5px solid #8A3B52;background:#FFFFFF;color:#8A3B52;font-weight:600;font-size:15px">ما ناسبني<br><span style="font-weight:400;font-size:13px;color:#8A3B52">فيه مشكلة</span></button>
+    </div>
+    <div style="border-top:1px solid #E2DAEA;padding-top:14px">
+      <label class="muted" style="font-size:12px;display:block;margin-bottom:6px">لاحظت شي معيّن؟ (اختياري)</label>
+      <textarea style="width:100%;min-height:60px;border:1px solid #E2DAEA;border-radius:10px;padding:10px;font-family:inherit;font-size:14px;resize:none" placeholder="بشرة صارت أنعم، أو جفاف خفيف، أو ما فيه شي…"></textarea>
+    </div>
+  </div>
+
+  <!-- Timeline card -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>رحلتك مع «غسول الوجه»</h3>
+      <span class="chip">5 أسابيع</span>
+    </div>
+    <div class="timeline" aria-label="تقييم كل أسبوع">
+      <div class="bar b50" style="height:40%" title="أسبوع 1: عادي"></div>
+      <div class="bar b50" style="height:40%" title="أسبوع 2: عادي"></div>
+      <div class="bar" style="height:70%" title="أسبوع 3: عجبني"></div>
+      <div class="bar" style="height:70%" title="أسبوع 4: عجبني"></div>
+      <div class="bar" style="height:90%;background:#C98E3F" title="أسبوع 5: ممتاز"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px">
+      <span class="muted" style="font-size:12px">أسبوع 1</span>
+      <span class="muted" style="font-size:12px">أسبوع 5</span>
+    </div>
+    <div style="margin-top:20px;padding:14px;background:#F7F3FF;border-radius:10px">
+      <p class="muted" style="margin:0"><strong style="color:#3F2B4E">نمط لاحظناه:</strong> تجربتك تحسّنت من الأسبوع الثالث. طبيعي لهذا النوع من المنتجات — المفعول التراكمي.</p>
+    </div>
+    <div style="margin-top:14px;padding:14px;background:#FFFFFF;border:1px dashed #B9AEC6;border-radius:10px">
+      <p class="muted" style="margin:0;font-size:12px">ملاحظات يدوية كتبتها: «الأسبوع 3: بشرة أقل دهنية»، «الأسبوع 5: بدأت ألاحظ تحسّن في حول الأنف»</p>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:32px">
+  <h2 style="font-size:18px;color:#3F2B4E;margin:0 0 12px">لإيش ثلاثة خيارات فقط؟</h2>
+  <div class="card">
+    <p class="muted" style="margin:0">المقاييس من 1 إلى 10 تضيع فيها الدقة: 6 و7 ما بينهما فرق فعلي. ثلاث حالات تكفي لرصد النمط. الملاحظات النصية تضيف السياق لو حبيت.</p>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1766,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

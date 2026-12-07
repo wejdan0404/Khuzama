@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>قبل الشراء: سبعة فحوص منفصلة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.card{background:#FFFFFF;border:1px solid #E2DAEA;border-radius:16px;padding:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#EEE9F4;color:#3F2B4E;font-size:12px;font-weight:600}
+.bad{background:#FBE5EC;color:#8A3B52}
+.ok{background:#E7F3E8;color:#3B6D4E}
+.warn{background:#FBEFD6;color:#7A5728}
+.neutral{background:#EEE9F4;color:#3F2B4E}
+h3{margin:0;font-size:17px;font-weight:600;color:#3F2B4E}
+.muted{color:#675674;font-size:14px}
+</style>
+</helmet>
+<div dir="rtl" style="width:1766px;box-sizing:border-box;padding:40px;background:#FFFFFF;font-family:'Thmanyah Sans','IBM Plex Sans Arabic',system-ui,sans-serif">
+
+<div style="margin-bottom:20px">
+  <h1 style="margin:0;font-size:24px;color:#3F2B4E">قبل الشراء: سبعة فحوص منفصلة</h1>
+  <p class="muted" style="margin:6px 0 0">كل فحص ملاحظة مستقلة. ما فيه درجة إجمالية. القرار لك.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4, 402px);gap:26px">
+
+  <!-- Check 1: Similar product -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>1 · عندك منتج مشابه؟</h3>
+      <span class="chip warn">يحتاج مراجعة</span>
+    </div>
+    <p class="muted">عندك «غسول لطيف لبشرتي» مفتوح من شهرين. وظيفته قريبة من اللي راح تشتريه.</p>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button style="min-height:40px;padding:0 14px;border-radius:14px;border:1.5px solid #77629A;background:#FFFFFF;color:#3F2B4E;font-weight:600">اعرض اللي عندي</button>
+    </div>
+  </div>
+
+  <!-- Check 2: Suits my skin -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>2 · يناسب ملف عنايتك؟</h3>
+      <span class="chip ok">يناسب</span>
+    </div>
+    <p class="muted">المكوّنات ما فيها شي سجّلت إنك تتجنّبه. ملف البشرة: مختلطة.</p>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <span class="chip neutral">مختلطة</span>
+      <span class="chip neutral">عمر 28</span>
+    </div>
+  </div>
+
+  <!-- Check 3: Conflict with routine -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>3 · تعارض مع روتينك؟</h3>
+      <span class="chip bad">تعارض محتمل</span>
+    </div>
+    <p class="muted">مكوّن «نياسيناميد» فيه. عندك منتج يحتوي «فيتامين C» في روتين الصباح. افصل بينهما.</p>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button style="min-height:40px;padding:0 14px;border-radius:14px;border:1.5px solid #77629A;background:#FFFFFF;color:#3F2B4E;font-weight:600">افتح خريطة التوافق</button>
+    </div>
+  </div>
+
+  <!-- Check 4: Season -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>4 · موسم استعماله؟</h3>
+      <span class="chip ok">مناسب للموسم</span>
+    </div>
+    <p class="muted">واقي شمس: شتاء أو صيف الاستعمال اليومي يناسبه. دخلت الشتاء من أسبوعين.</p>
+  </div>
+
+  <!-- Check 5: Unit price -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>5 · سعر الوحدة</h3>
+      <span class="chip neutral">معلومة</span>
+    </div>
+    <p class="muted">89 ر.س لـ 50 مل = <strong style="color:#3F2B4E">178 ر.س لكل 100 مل</strong>. منتج مشابه عندك: 120 ر.س لكل 100 مل.</p>
+    <p class="muted" style="margin-top:8px;font-size:12px">ما نقارن الأسعار ولا نقرّر عنك. الأرقام للمعلومة.</p>
+  </div>
+
+  <!-- Check 6: PAO duration -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>6 · مدة بعد الفتح (PAO)</h3>
+      <span class="chip ok">كافية</span>
+    </div>
+    <p class="muted">رمز PAO على العبوة: 12M (12 شهرًا بعد الفتح). استعمالك المتوقع: 4 أشهر. يكفي.</p>
+  </div>
+
+  <!-- Check 7: Returns & warranty -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>7 · الإرجاع والضمان</h3>
+      <span class="chip warn">تحقق من المتجر</span>
+    </div>
+    <p class="muted">سياسة الإرجاع تختلف بين المتاجر. اسأل قبل الشراء، خصوصًا لو منتج جديد عليك.</p>
+  </div>
+
+  <!-- Summary card (not a score) -->
+  <div class="card" style="background:#F7F3FF;border-color:#D4C7E4">
+    <h3 style="margin-bottom:8px">ما فيه درجة إجمالية</h3>
+    <p class="muted">كل فحص ملاحظة مستقلة. القرار لك بعد ما تشوفها كلها.</p>
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button style="flex:1;min-height:44px;padding:0 16px;border-radius:14px;border:0;background:#77629A;color:#F8F4EE;font-weight:600">أكمل الشراء</button>
+      <button style="flex:1;min-height:44px;padding:0 16px;border-radius:14px;border:1.5px solid #77629A;background:#FFFFFF;color:#3F2B4E;font-weight:600">أجّل</button>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:24px;padding:16px 20px;background:#FFFFFF;border:1px dashed #B9AEC6;border-radius:12px">
+  <p class="muted" style="margin:0"><strong style="color:#3F2B4E">قاعدة التصميم:</strong> لا رقم نهائي يختصر الفحوص السبعة. كل بطاقة تُقرأ وحدها. البطاقات ترتّب بالأولوية الوظيفية (مشابه ← يناسب ← تعارض ← موسم ← سعر ← PAO ← إرجاع). لو فحص مفقود بيانات، يُعرض «بيانات ناقصة» بدل إخفائه.</p>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1766,"height":1700}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
