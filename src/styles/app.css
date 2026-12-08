@@ -319,3 +319,14 @@ html{scroll-padding-top:132px;scroll-padding-bottom:176px}
 .kz .hs{display:flex;gap:8px;flex-wrap:wrap}
 .kz .alertc.ok{background:#F2F3EB;color:#474B2F}
 .kz .alertc.ok .ic{color:#555A3A}
+
+/* جهاز حقيقي: إخفاء شريط الحالة ومؤشر الرئيسية الوهميين (من ملف التصميم) واستخدام المساحة الآمنة */
+@container (max-width:639px){
+.kz .sbar,.kz .hind{display:none}
+.kz .fh,.kz .nav-m{top:0}
+.kz .tabbar{bottom:0;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+.kz .bar{bottom:0}
+.kz .toast{bottom:calc(88px + env(safe-area-inset-bottom))}.kz:has(.bar-in>:nth-child(2)) .toast{bottom:calc(142px + env(safe-area-inset-bottom))}
+.kz .cfm{bottom:0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+}
+.kz .nav-m{padding-top:env(safe-area-inset-top)}

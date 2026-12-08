@@ -171,7 +171,7 @@ const KWIC={'غسول':'#i-wash','شامبو':'#i-wash','كريم':'#i-jar','م�
 const nTxt=(n,one,two,few,many)=>n===1?one:n===2?two:n>=3&&n<=10?n+' '+few:n+' '+many;
 /* KHZ-UX-21 تنبيه التعارض عند الإضافة — قاعدتان فقط، مسار الوجه. الصياغات مؤقتة حتى مراجعة المختص */
 const CXK={ret:['retinol','retinal','retinaldehyde','retinyl','adapalene','tretinoin','tazarotene','trifarotene'],bpo:['benzoyl peroxide'],exf:['glycolic acid','lactic acid','mandelic acid','salicylic acid']};
-const CXR={R01:{t:'ريتينويد مع بنزويل بيروكسيد',b:'المصادر مختلفة، والنتيجة تعتمد على تركيبة كل منتج.',src:'يُعتمد بعد مراجعة المختص',lv:'mix'},R02:{t:'مقشّر مع ريتينويد أو بنزويل بيروكسيد',b:'وجودهما في الروتين نفسه قد يزيد التهيّج.',src:'الأكاديمية الأمريكية للأمراض الجلدية (AAD)',lv:'doc'}};
+const CXR={R01:{t:'ريتينويد مع بنزويل بيروكسيد',b:'المصادر مختلفة، والنتيجة تعتمد على تركيبة كل منتج.',src:'يُعتمد بعد مراجعة المختص',lv:'mix'},R02:{t:'مقشّر مع ريتينويد أو بنزويل بيروكسيد',b:'وجودهما في الروتين نفسه قد يزيد التهيّج.',src:'الأكاديمية الأمريكية للأمراض الجلدية (AAD)',lv:'pre'}};
 const CXLV={doc:['موثّق','#4F6B2E','#E5ECD8'],mix:['مع اختلاف بين المصادر','#8A5A12','#F3E3CF'],pre:['احترازي','#5E4A85','#E3DCF0']};
 const cxCls=(list)=>{if(!list||!list.length)return null;const o={ret:[],bpo:[],exf:[]};list.forEach(n=>{const k=idn(n);Object.keys(CXK).forEach(c=>{if(CXK[c].some(x=>k.includes(x)))o[c].push(n);});});return o;};
 const cxOf=(c,item)=>{const pid=item.key.slice(2),pr=PRODUCTS.find(x=>x.id===pid);if(!pr||pr.s!=='face'||pr.tpl||pr.unv)return null;
@@ -1184,7 +1184,7 @@ const avErrT={empty:'اكتبي اسم المكوّن أولًا.',dup:'هذا �
 /* F05 */
 const bcCode=String(c.bcv||'').replace(/\D/g,'');
 const bcRes=c.sn==='res'?(BCD[bcCode]||null):null;
-const bcLook=(code)=>{const v=String(code||'').replace(/\D/g,'');if(!validBc(v)){set({bcv:String(code||''),bce:'bad'});return;}set({bcv:v,bce:'',sn:'load'});this.kzBarcode(v);};
+const bcLook=(code)=>{let v=String(code||'').replace(/\D/g,'');if(v.length===12)v='0'+v;if(!validBc(v)){set({bcv:String(code||''),bce:'bad'});return;}set({bcv:v,bce:'',sn:'load'});this.kzBarcode(v);};
 const scMode=c.sn==='load'?'load':(c.off&&c.sn==='res')?'off':c.sn;
 const bcP=bcRes?PRODUCTS.find(x=>x.id===bcRes.p):null;
 const bcPv=bcP?prodView(bcP,'exact'):null;
