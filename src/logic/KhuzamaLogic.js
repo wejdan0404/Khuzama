@@ -1161,7 +1161,7 @@ const avErrT={empty:'اكتبي اسم المكوّن أولًا.',dup:'هذا �
 /* F05 */
 const bcCode=String(c.bcv||'').replace(/\D/g,'');
 const bcRes=c.sn==='res'?(BCD[bcCode]||null):null;
-const bcLook=(code)=>{const v=String(code||'').replace(/\D/g,'');if(!validBc(v)){set({bcv:String(code||''),bce:'bad'});return;}set({bcv:v,bce:'',sn:'load'});this.kzBarcode(v);};
+const bcLook=(code)=>{let v=String(code||'').replace(/\D/g,'');if(v.length===12)v='0'+v;if(!validBc(v)){set({bcv:String(code||''),bce:'bad'});return;}set({bcv:v,bce:'',sn:'load'});this.kzBarcode(v);};
 const scMode=c.sn==='load'?'load':(c.off&&c.sn==='res')?'off':c.sn;
 const bcP=bcRes?PRODUCTS.find(x=>x.id===bcRes.p):null;
 const bcPv=bcP?prodView(bcP,'exact'):null;
