@@ -330,3 +330,34 @@ html{scroll-padding-top:132px;scroll-padding-bottom:176px}
 .kz .cfm{bottom:0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 }
 .kz .nav-m{padding-top:env(safe-area-inset-top)}
+
+/* ===== 2026-12-09: intro layout + phone spacing (UI/UX pass) ===== */
+/* Intro fills the screen: illustration grows, text stays, button pinned at the bottom */
+.kz .wrap.intro{display:flex;flex-direction:column;min-height:100%}
+.kz .intro .slide{flex:1 1 auto;min-height:0}
+.kz .intro .illus{flex:1 1 auto;height:auto!important;min-height:280px;max-height:440px}
+.kz .intro .txt{gap:10px!important;padding-inline:4px}
+.kz .intro .bar{margin-top:auto;border-top:0;background:#FFFFFF;-webkit-backdrop-filter:none;backdrop-filter:none;margin-inline:0;padding-inline:0;padding-top:8px}
+.kz .intro .bar-in{gap:10px!important}
+/* Floating labels no longer sit on top of the mock card text: they become a row under it */
+.kz .intro .illus:has(>.mock){display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:12px 8px;padding:20px 16px}
+.kz .intro .illus:has(>.mock) .mock{grid-column:1/-1;justify-self:center;zoom:1;width:min(270px,82vw)}
+.kz .intro .illus:has(>.mock) .fb{position:static;inset:auto;justify-self:center;white-space:nowrap}
+.kz .intro .illus:has(>.mock) .fb:only-of-type,.kz .intro .illus:has(>.mock) .fb.f1:nth-last-child(1){grid-column:1/-1}
+.kz .intro .illus .op,.kz .intro .illus .tr{padding:8px 10px}
+@media (max-height:700px){.kz .intro .illus{min-height:240px}.kz .intro .illus:has(>.mock){padding:14px 12px;gap:10px 8px}.kz .intro .slide h1.h{font-size:25px!important}.kz .intro .slide p{font-size:16px!important}}
+
+/* Phones 361–420px: stop the cramped layout (was gap 12 / side padding 16) */
+@media (max-width:420px) and (min-width:361px){
+  .kz .wrap{gap:18px;padding:12px 20px 28px}
+  .kz .fh{margin-inline:-20px;padding-inline:20px}
+  .kz .opt{min-height:52px;font-size:16px;padding:8px 4px;gap:12px}
+  .kz .card{padding:16px 18px}
+  .kz .g2,.kz .g3{gap:14px}
+  .kz .lrow{min-height:60px}
+  .kz .bar{padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}
+  .kz .bar-in{gap:10px}
+  .kz .tips{gap:12px}
+}
+.kz .intro .illus:has(>.phf){flex:0 1 auto;height:clamp(220px,calc(100svh - 460px),380px)!important;min-height:220px;padding:14px 0!important}
+.kz .intro .illus:has(>.phf) .phf{height:100%;width:auto}
