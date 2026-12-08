@@ -122,14 +122,22 @@ html{scroll-padding-top:132px;scroll-padding-bottom:176px}
 .kz .toast{position:sticky;bottom:84px;z-index:7;margin-inline:16px;background:#3F2B4E;color:#F8F4EE;border-radius:16px;min-height:52px;padding-block:6px 6px;padding-inline:8px 16px;display:flex;align-items:center;gap:8px;justify-content:space-between;animation:kzin 200ms cubic-bezier(.2,.7,.2,1)}
 .kz .paper{background:#fff;border:1px solid #E2DAEA;border-radius:12px;padding:28px 24px;max-width:794px;margin-inline:auto}
 .kz .sbar,.kz .hind{display:none}
+/* خُزامى: الشريط المزيّف (9:41) ومؤشر الشاشة الرئيسية للمعاينة على الكمبيوتر فقط — الجوال الحقيقي له شريطه */
+@container (max-width:639px){
+.kz .tabbar{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+.kz .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}.kz:has(.bar-in>:nth-child(2)) .toast{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+.kz .cfm{bottom:env(safe-area-inset-bottom,0px);margin-inline:0;border-radius:20px 20px 0 0;border-width:1px 0 0;padding:10px 20px 18px;box-shadow:0 -10px 32px rgba(63,43,78,.14)}
+}
+@media (hover:hover) and (pointer:fine){
 @container (max-width:639px){
 .kz .sbar{display:flex;position:sticky;top:0;z-index:20;height:62px;background:#FFFFFF;align-items:flex-end;justify-content:space-between;padding:0 28px 6px;font-size:17px;font-weight:600;color:#1C1C1E;direction:ltr}
 .kz .hind{display:block;position:sticky;bottom:0;z-index:20;height:34px;background:#FFFFFF;pointer-events:none}
 .kz .hind::after{content:"";position:absolute;left:50%;bottom:8px;width:134px;height:5px;border-radius:3px;background:#1C1C1E;transform:translateX(-50%)}
 .kz .fh{top:62px}.kz .nav-m{top:62px}
-.kz .tabbar{bottom:34px}.kz .bar{bottom:34px}
+.kz .tabbar{bottom:34px;padding-bottom:4px}.kz .bar{bottom:34px}
 .kz .toast{bottom:122px}.kz:has(.bar-in>:nth-child(2)) .toast{bottom:176px}
 .kz .cfm{bottom:30px;margin-inline:0;border-radius:20px 20px 0 0;border-width:1px 0 0;padding:10px 20px 18px;box-shadow:0 -10px 32px rgba(63,43,78,.14)}
+}
 }
 @keyframes kzp{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes kzin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
