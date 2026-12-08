@@ -3,6 +3,8 @@ import { sendFeedback } from '../backend/feedback.js'
 // GENERATED from the Claude Design file by port.mjs — do not edit by hand.
 import React from 'react'
 import { KhuzamaTemplate } from '../screens/Template.jsx'
+import { TITLES as SKB_TITLES } from '../screens/sknBoards.js'
+import { FLOW as SKB_FLOW } from './sknFlow.js'
 
 const SEC={
 face:{label:'الوجه',icon:'#i-face',tint:'#E3DCF0',main:'#77629A',desc:'ترطيب، لمعان، واقي الشمس'},
@@ -259,16 +261,17 @@ const PZ={fh:[54,24],ey:[40,40],ck:[69,55],ns:[54,53],ch:[53,72]}; const SKZ=[['
 const JTAGS=[['prod','منتج جديد'],['rout','تغيير في روتيني'],['sleep','نوم أو توتر'],['weather','طقس أو سفر'],['none','لا شيء تغيّر']];
 const JAREAS=[['face','الوجه','#i-face'],['hair','الشعر وفروة الرأس','#i-hair'],['body','الجسم','#i-body']];
 const SKPREP=[['light','خلّي الضوء قدّامك','قفي مقابل نافذة أو ضوء ثابت، مو وراك.','#i-sun'],['clean','وجه بدون مكياج ثقيل','المكياج يخفي تفاصيل بشرتك.','#i-face'],['hair','الشعر بعيد عن وجهك','اجمعيه أو ثبّتيه للخلف.','#i-hair'],['glass','شيلي النظارة','عشان يبان محيط العين كامل.','#i-glasses']];
-const skCnt=(seed,li,zi)=>((seed*5+li*7+zi*3+li*zi)%10);
+const skCnt=(seed,li,zi)=>((seed*7+li*7+zi*3+li*zi)%10);
 
 // منتجات الكتالوج الحي (Supabase): تُسجَّل هنا لتعمل معها الشاشات نفسها.
 export function registerCatalogProduct(rec){if(!rec||!rec.p)return;const p=rec.p;if(!PRODUCTS.some(x=>x.id===p.id))PRODUCTS.push(p);if(rec.ings&&rec.ings.length)ING[p.id]=rec.ings;PSRC[p.id]=p.srcName==='Open Beauty Facts'?'obf':'cat';if(rec.barcode&&!BCD[rec.barcode])BCD[rec.barcode]={p:p.id};}
 export class KhuzamaLogic extends React.Component {
-cur(){const P=this.props,S=this.state||{};
-const obv=S.ob??(P.ob!==undefined?P.ob!=='0':!!P.start);
+cur(){const P=this.props,S=this.state||{}; const QB=(()=>{try{return new URLSearchParams(window.location.search).get('skb')||null;}catch(e){return null;}})();
+const obv=S.ob??(P.ob!==undefined?P.ob!=='0':(!!P.start||!!QB));
 return {
 ob:obv,
-screen:S.screen??P.start??(obv?'today':'splash'),
+screen:S.screen??(QB?'skb':P.start)??(obv?'today':'splash'),
+skb:S.skb??QB,skbh:S.skbh??[],
 secs:S.secs??(P.secs||'face').split(',').filter(x=>ORDER.includes(x)),
 gateOk:S.gateOk??(P.gate==='1'),
 qi:S.qi??Number(P.qi||0),
@@ -359,7 +362,7 @@ const dl=(d)=>['الأحد','الاثنين','الثلاثاء','الأربعا�
 const addD=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const zTot=(r,zi)=>r?SKL.reduce((q,l,li)=>q+(c.skl.includes(l[0])?skCnt(r.seed,li,zi):0),0):0;
 const startGuide=()=>{set({screen:'sections',editing:false,answers:{},qi:0,rsec:null,pv:null,pvh:[]});top();};
-const skStart=()=>{set({screen:'skprep',skpr:[]});top();};
+const skStart=()=>{set({screen:'skb',skb:'consent',skbh:[]});top();};
 const skAddNote=()=>{set({screen:'jnote',jed:{id:null,txt:'',tags:[]},jdel:false});top();};
 const skToExp=()=>{set({screen:'skexp'});top();};
 const cu=()=>this.cur();
@@ -734,7 +737,7 @@ const MN=['يناير','فبراير','مارس','أبريل','مايو','يون
 const dl=(d)=>DN[new Date(d+'T12:00:00').getDay()]+' '+Number(d.slice(8))+' '+MN[Number(d.slice(5,7))-1];
 const sw=(on)=>({track:on?'#3F2B4E':'#948AA3',knob:on?'flex-end':'flex-start'});
 const tsp=c.tsp;
-const tpTabs=[['rep','تقاريري'],['jrn','ملاحظاتي']].map(([k,l])=>{const on=tsp===k;return {label:l,on,sbg:on?'#FFFFFF':'transparent',sh:on?'0 1px 3px rgba(63,43,78,.2)':'none',fw:on?600:500,pick:()=>{set({tsp:k});top();}};});
+const tpTabs=[['rep','تقاريري'],['jrn','ملاحظاتي'],['skn','تحليل بشرتي']].map(([k,l])=>{const on=tsp===k;return {label:l,on,sbg:on?'#FFFFFF':'transparent',sh:on?'0 1px 3px rgba(63,43,78,.2)':'none',fw:on?600:500,pick:()=>{set({tsp:k});top();}};});
 const goT=(sp)=>()=>{set({screen:'track',tsp:sp,jed:null,jpv:null});top();};
 // journal
 const jn=c.jn.slice().reverse();
@@ -773,6 +776,26 @@ const stepsDone=c.skpg;const procRows=['نفحص وضوح الصورة','نحد�
 return {
 hasRep:!!rep,noRep:!rep,tpTabs,tpRep:tsp==='rep',tpJrn:tsp==='jrn',tpSkn:tsp==='skn',
 isJnote:c.screen==='jnote',isJphoto:c.screen==='jphoto',isSkprep:c.screen==='skprep',isSkcam:c.screen==='skcam',isSkproc:c.screen==='skproc',isSkrep:c.screen==='skrep',isSkzone:c.screen==='skzone',isSkcmp:c.screen==='skcmp',isSkexp:c.screen==='skexp',
+isSkb:c.screen==='skb',skbId:c.skb==='gallery'?null:c.skb,skbGallery:c.screen==='skb'&&c.skb==='gallery',
+skbList:Object.keys(SKB_TITLES).map(k=>({k,t:SKB_TITLES[k],open:()=>{set({screen:'skb',skb:k,skbh:[{screen:'skb',skb:'gallery'}]});top();}})),
+skbDo:(label)=>{const here={screen:'skb',skb:c.skb};const back=()=>{const h=c.skbh||[];const prev=h[h.length-1];if(!prev){set({screen:'track',tsp:'skn',skb:null,skbh:[]});}else set({...prev,skbh:h.slice(0,-1)});top();};
+ if(label==='رجوع'){back();return;}
+ const tgt=(SKB_FLOW[c.skb]||{})[label];
+ if(!tgt||tgt==='noop')return;
+ const push=(o)=>{set({...o,skbh:[...(c.skbh||[]),here]});top();};
+ if(tgt==='back')back();
+ else if(tgt.startsWith('b:'))push({screen:'skb',skb:tgt.slice(2)});
+ else if(tgt.startsWith('s:'))push({screen:tgt.slice(2),skpr:[],skf:null,skt:null});
+ else if(tgt==='cam')set({screen:'skcam',skcam:'ready',skbh:[]});
+ else if(tgt==='run'){set({screen:'skproc',skpg:0,skbh:[]});top();this.skRun();}
+ else if(tgt==='tab'){set({screen:'track',tsp:'skn',skb:null,skbh:[]});top();}
+ else if(tgt==='home'){set({screen:'today',skb:null,skbh:[]});top();}
+ else if(tgt==='products'){set({screen:'products',skb:null,skbh:[]});top();}
+ else if(tgt==='routine'){set({screen:'routine',skb:null,skbh:[]});top();}
+ else if(tgt==='save'){back();this.toast('حفظنا التقرير في «تحليل بشرتي»');}
+ else if(tgt==='save-note'){back();this.toast('حفظنا الملاحظة');}
+ else if(tgt==='del-img'){back();this.toast('حذفنا الصورة');}
+},
 jnHas:jn.length>0,jnNone:jn.length===0,jnRows,jpHas:c.jp.length>0,jpNone:c.jp.length===0,jpRows,
 jnNew:()=>{set({screen:'jnote',jed:{id:null,txt:'',tags:[]},jdel:false});top();},
 jpNew:()=>{set({screen:'jphoto',jpv:{id:null,area:'face'},jdel:false});top();},
@@ -788,7 +811,7 @@ jpDel:()=>{const c2=cu();const v=c2.jpv;set({jp:c2.jp.filter(p=>p.id!==(v&&v.id)
 // skin entry
 skHas:sk.length>0,skNone:sk.length===0,skCount:sk.length,skLastDate:rep?dl(sk[sk.length-1].d):'',skHist:sorted.map(r=>({label:dl(r.d),aria:'افتحي تحليل '+dl(r.d),open:()=>{set({screen:'skrep',skid:r.id,skdel:false});top();}})),
 skOpenLast:()=>{set({screen:'skrep',skid:sk.length?sk[sk.length-1].id:null,skdel:false});top();},
-skStart:()=>{set({screen:'skprep',skpr:[]});top();},
+skStart:()=>{set({screen:'skb',skb:'consent',skbh:[]});top();},
 skCanCmp:sk.length>1,skNoCmp:sk.length<2,
 skSave:()=>this.toast('حفظنا التقرير في «تحليل بشرتي»'),skToCmp:()=>{set({screen:'skcmp',skf:null,skt:null});top();},
 skToEntry:goT('skn'),
