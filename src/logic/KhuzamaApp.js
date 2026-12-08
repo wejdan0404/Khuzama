@@ -99,6 +99,7 @@ export class KhuzamaApp extends KhuzamaLogic {
   }
 
   componentDidUpdate(prevProps, prevState) {
+    if (!this.state) return // تغيّر الخصائص (مقاس الشاشة) قبل أول setState
     save(this.state)
     const q = String(this.state.qs || '').trim()
     if (q !== String((prevState && prevState.qs) || '').trim() && q.length >= 2) {
