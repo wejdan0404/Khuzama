@@ -361,3 +361,11 @@ html{scroll-padding-top:132px;scroll-padding-bottom:176px}
 }
 .kz .intro .illus:has(>.phf){flex:0 1 auto;height:clamp(220px,calc(100svh - 460px),380px)!important;min-height:220px;padding:14px 0!important}
 .kz .intro .illus:has(>.phf) .phf{height:100%;width:auto}
+/* Skin report: zone callouts sit around the face, joined to a small dot by a line (no labels over eyes) */
+.kz .zln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.kz .zln line{stroke:#FFFFFF;stroke-width:1.5;stroke-linecap:round;filter:drop-shadow(0 0 1.5px rgba(63,43,78,.55))}
+.kz .zdot{position:absolute;width:12px;height:12px;border-radius:50%;background:#FFFFFF;border:3px solid #77629A;transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,255,255,.45),0 1px 4px rgba(63,43,78,.35)}
+.kz .zc{position:absolute;transform:translateY(-50%);width:21%;min-width:66px;display:flex;flex-direction:column;align-items:center;gap:0;background:rgba(255,255,255,.95);border-radius:12px;padding:5px 4px 4px;box-shadow:0 4px 14px rgba(63,43,78,.22);line-height:1.2}
+.kz .zc.r{right:1.5%}.kz .zc.l{left:1.5%}
+.kz .zc b{font-size:17px;font-weight:700;color:#3F2B4E}
+.kz .zc small{font-size:11.5px;font-weight:600;color:#675674;white-space:nowrap}
