@@ -817,11 +817,11 @@ skSave:()=>this.toast('حفظنا التقرير في «تحليل بشرتي»'
 skToEntry:goT('skn'),
 prepRows,prepN:c.skpr.length,
 skPrepNext:()=>{set({screen:'skcam',skcam:'ask'});top();},
-skPrepFile:()=>{set({screen:'skproc',skpg:0});top();this.skRun();},
+skPrepFile:()=>{const cc=cu();set({screen:'skb',skb:'review',skbh:[{screen:cc.screen,skcam:cc.skcam}]});top();},
 skBackPrep:()=>{set({screen:'skprep'});top();},
 camAsk:c.skcam==='ask',camReady:c.skcam==='ready',camDenied:c.skcam==='denied',
 camAllow:()=>set({skcam:'ready'}),camDeny:()=>set({skcam:'denied'}),camRetry:()=>set({skcam:'ask'}),
-camShot:()=>{const cq=(this.props||{}).cq||(cu().x||{}).cqf;if(cq){set({skcam:'poor',x:{...(cu().x||{}),cqr:cq}});return;}set({screen:'skproc',skpg:0});top();this.skRun();},
+camShot:()=>{const cq=(this.props||{}).cq||(cu().x||{}).cqf;if(cq){set({skcam:'poor',x:{...(cu().x||{}),cqr:cq}});return;}set({screen:'skb',skb:'review',skbh:[{screen:'skcam',skcam:'ready'}]});top();},
 procRows,procPct:Math.round(c.skpg/3*100)+'%',procCancel:()=>{clearTimeout(this._sk);set({screen:'track',tsp:'skn',skpg:0});top();},
 // report
 skRepDate:rep?dl(rep.d):'',skLayers,skRings,skZones,skSelN:selL.length,
