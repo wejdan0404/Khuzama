@@ -1,0 +1,7 @@
+pandera>=0.22,<0.30
+pandas>=2.2,<3
+pytest>=8,<9
+# Optional for probabilistic matching (do not merge automatically):
+# splink>=4,<5
+# Optional for expectations on larger datasets:
+# great-expectations>=1,<2
