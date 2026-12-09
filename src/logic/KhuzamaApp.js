@@ -147,14 +147,34 @@ export class KhuzamaApp extends KhuzamaLogic {
     this._catalogController = controller
     this.setState({ ss: 'loading', catIds: [] })
     try {
-      const rows = await CAT.searchCatalog(query, { section, signal: controller.signal })
+      const { rows, total, hasMore } = await CAT.searchCatalog(query, { section, signal: controller.signal })
       if (controller.signal.aborted) return
       const recs = rows.map(CAT.toProduct)
       recs.forEach(registerCatalogProduct)
       this.kzKeep(recs)
-      this.setState({ ss: 'done', catIds: recs.map(rec => rec.p.id) })
+      this._catQuery = { query, section }
+      this.setState({ ss: 'done', catIds: recs.map(rec => rec.p.id), catTotal: total, catMore: hasMore, catBusyMore: false })
     } catch {
       if (!controller.signal.aborted) this.setState({ ss: 'fallback', catIds: [] })
+    }
+  }
+
+  // «عرض المزيد»: الصفحة التالية من نفس البحث، تُضاف للنتائج الحالية
+  async kzMore() {
+    const q = this._catQuery
+    if (!q || this.state.catBusyMore) return
+    this.setState({ catBusyMore: true })
+    try {
+      const { rows, total, hasMore } = await CAT.searchCatalog(q.query, { section: q.section, offset: (this.state.catIds || []).length })
+      if (this._catQuery !== q) return
+      const recs = rows.map(CAT.toProduct)
+      recs.forEach(registerCatalogProduct)
+      this.kzKeep(recs)
+      const ids = [...new Set([...(this.state.catIds || []), ...recs.map(rec => rec.p.id)])]
+      this.setState({ catIds: ids, catTotal: total ?? this.state.catTotal, catMore: hasMore && recs.length > 0, catBusyMore: false })
+    } catch {
+      this.setState({ catBusyMore: false })
+      this.toast('تعذّر تحميل المزيد. حاولي مرة أخرى')
     }
   }
 

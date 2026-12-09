@@ -9,17 +9,18 @@ test('common Arabic product words also search the English catalog name', () => {
   assert.equal(enTerm('CeraVe'), null)
 })
 
-test('opening the catalog requests published products from all three sections', async (t) => {
+test('opening the catalog requests published products from all three sections in one page', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async (input) => {
     const url = new URL(input)
-    const section = url.searchParams.get('domain').slice(3)
+    assert.equal(url.searchParams.get('domain'), 'in.(face,hair,body)')
     assert.equal(url.searchParams.get('visibility'), 'eq.published')
     assert.equal(url.searchParams.has('type.slug'), false)
-    return Response.json([{ id: section, name: section, domain: section, type: { name_ar: 'منتج' } }])
+    assert.equal(url.searchParams.get('offset'), '0')
+    return Response.json(['face', 'hair', 'body'].map(d => ({ id: d, name: d, domain: d, type: { name_ar: 'منتج' } })))
   })
-  const products = await searchCatalog('')
-  assert.deepEqual(products.map(product => product.domain), ['face', 'hair', 'body'])
-  assert.equal(fetch.mock.callCount(), 3)
+  const { rows } = await searchCatalog('')
+  assert.deepEqual(rows.map(product => product.domain), ['face', 'hair', 'body'])
+  assert.equal(fetch.mock.callCount(), 1)
 })
 
 test('an Arabic type matches catalog taxonomy even when the English name has no search term', async (t) => {
@@ -32,7 +33,26 @@ test('an Arabic type matches catalog taxonomy even when the English name has no 
     assert.equal(options.signal, controller.signal)
     return Response.json([{ id: 'face-product', name: 'Daily Care', domain: 'face', type: { name_ar: 'مرطب' } }])
   })
-  const products = await searchCatalog('مرطّب', { section: 'face', signal: controller.signal })
-  assert.equal(products[0].name, 'Daily Care')
-  assert.equal(products[0].productType, 'مرطب')
+  const { rows } = await searchCatalog('مرطّب', { section: 'face', signal: controller.signal })
+  assert.equal(rows[0].name, 'Daily Care')
+  assert.equal(rows[0].productType, 'مرطب')
+})
+
+test('غسول reports the full catalog count and pages beyond the first results', async (t) => {
+  const seen = []
+  t.mock.method(globalThis, 'fetch', async (input) => {
+    const url = new URL(input)
+    const off = Number(url.searchParams.get('offset'))
+    seen.push(off)
+    assert.match(url.searchParams.get('type.slug'), /cleanser/)
+    const rows = Array.from({ length: off === 0 ? 30 : 5 }, (_, i) => ({ id: 'p' + (off + i), name: 'test ' + (off + i), domain: 'face', type: { name_ar: 'غسول' } }))
+    return Response.json(rows, { status: 206, headers: { 'content-range': `${off}-${off + rows.length - 1}/35` } })
+  })
+  const first = await searchCatalog('غسول')
+  assert.equal(first.total, 35)
+  assert.equal(first.hasMore, true)
+  const next = await searchCatalog('غسول', { offset: 30 })
+  assert.equal(next.rows[0].name, 'test 30')
+  assert.equal(next.hasMore, false)
+  assert.deepEqual(seen, [0, 30])
 })

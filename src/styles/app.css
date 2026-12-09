@@ -448,3 +448,5 @@ html{scroll-padding-top:132px;scroll-padding-bottom:176px}
 .kz .srp-guide .btn{align-self:flex-start}
 .kz .kz-soft{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;background:#F6F0F3;border-radius:12px;padding:8px 12px;font-size:14px;color:#3F2B4E}
 .kz .kz-soft .bt{min-height:44px;padding:0 6px;font-size:14px}
+.kz .kz-more{gap:10px;align-items:stretch;margin-top:4px}
+.kz .kz-more-t{font-size:14px;color:#675674;text-align:center}

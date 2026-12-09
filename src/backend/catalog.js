@@ -61,52 +61,57 @@ export const enTerm = (q) => { const hit = AR_EN.find(([re]) => re.test(String(q
 const departments = ['face', 'hair', 'body']
 const typeFields = 'id,name,domain,category,barcode,ingredients_tags,source_url,verification_status,type:product_types!inner(slug,name_ar),brand:brands(name),source:data_sources(name)'
 
-async function browseCatalog({ section, slugs, limit, signal }) {
+async function browseCatalog({ section, slugs, limit, offset = 0, signal }) {
   const params = new URLSearchParams({
     select: typeFields,
     visibility: 'eq.published',
-    domain: `eq.${section}`,
+    domain: departments.includes(section) ? `eq.${section}` : `in.(${departments.join(',')})`,
     order: 'name.asc,id.asc',
     limit: String(limit),
+    offset: String(offset),
   })
   if (slugs) params.set('type.slug', `in.(${slugs.join(',')})`)
   const response = await fetch(`${SUPABASE_URL}/rest/v1/products?${params}`, {
-    headers: apiHeaders,
+    headers: { ...apiHeaders, Prefer: 'count=exact' },
     signal,
   })
-  if (!response.ok) throw new Error(`catalog ${response.status}`)
+  if (!response.ok && response.status !== 206) throw new Error(`catalog ${response.status}`)
+  // Content-Range: 0-29/299 → العدد الكلي المطابق في الكتالوج
+  const total = Number((response.headers.get('content-range') || '').split('/')[1]) || null
   const rows = await response.json()
-  return rows.map(row => ({
-    ...row,
-    brand: row.brand?.name,
-    source: row.source?.name,
-    ingredients: row.ingredients_tags,
-    productType: row.type.name_ar,
-  }))
+  return {
+    total,
+    rows: rows.map(row => ({
+      ...row,
+      brand: row.brand?.name,
+      source: row.source?.name,
+      ingredients: row.ingredients_tags,
+      productType: row.type.name_ar,
+    })),
+  }
 }
 
-export async function searchCatalog(query, { section, signal } = {}) {
+export const PAGE = 30
+
+// يرجع { rows, total, hasMore }. total معروف لتصفّح الأنواع (غسول، شامبو…)، وغير معروف للبحث بالاسم.
+export async function searchCatalog(query, { section, signal, offset = 0 } = {}) {
   const normalized = query.replace(/[َ-ْـ]/g, '').replace(/[أإآ]/g, 'ا').trim().replace(/\s+/g, ' ')
   const alias = queryAliases.get(normalized) ?? normalized
   const slugs = Object.hasOwn(typeGroups, alias) ? typeGroups[alias] : null
   const term = queryAliases.get(normalized) ?? query.trim()
   if (term && !slugs) {
-    if (term.length < 2) return []
+    if (term.length < 2 || offset > 0) return { rows: [], total: null, hasMore: false }
     const english = enTerm(term)
-    if (!english) return rpc({ q: term, lim: 20 }, signal, section)
+    if (!english) { const rows = await rpc({ q: term, lim: 20 }, signal, section); return { rows, total: null, hasMore: false } }
     const responses = await Promise.allSettled([
       rpc({ q: term, lim: 20 }, signal, section), rpc({ q: english, lim: 20 }, signal, section),
     ])
     if (responses.every(result => result.status === 'rejected')) throw responses[0].reason
-    return [...new Map(responses.flatMap(result => result.status === 'fulfilled' ? result.value : []).map(row => [row.id, row])).values()]
+    const rows = [...new Map(responses.flatMap(result => result.status === 'fulfilled' ? result.value : []).map(row => [row.id, row])).values()]
+    return { rows, total: null, hasMore: false }
   }
-
-  const sections = departments.includes(section) ? [section] : departments
-  const results = await Promise.allSettled(sections.map(area => browseCatalog({
-    section: area, slugs, limit: sections.length === 1 ? 20 : 6, signal,
-  })))
-  if (results.every(result => result.status === 'rejected')) throw results[0].reason
-  return results.flatMap(result => result.status === 'fulfilled' ? result.value : [])
+  const { rows, total } = await browseCatalog({ section, slugs, limit: PAGE, offset, signal })
+  return { rows, total, hasMore: total != null ? offset + rows.length < total : rows.length === PAGE }
 }
 
 // وسم مكوّن من المصدر (مثل fr:alcohol-denat) إلى اسم مقروء (Alcohol Denat)
