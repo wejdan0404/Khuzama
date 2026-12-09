@@ -271,7 +271,16 @@ const SKBASE=[[4,1,6,8,3],[3,2,5,1,2],[1,2,6,4,2],[5,1,4,3,5],[4,7,1,0,1],[6,1,3
 const skCnt=(seed,li,zi)=>Math.max(0,Math.min(9,((SKBASE[li]||[])[zi]||0)+((seed*7+li*3+zi*5)%3)-1));
 
 // منتجات الكتالوج الحي (Supabase): تُسجَّل هنا لتعمل معها الشاشات نفسها.
-export function registerCatalogProduct(rec){if(!rec||!rec.p)return;const p=rec.p;if(!PRODUCTS.some(x=>x.id===p.id))PRODUCTS.push(p);if(rec.ings&&rec.ings.length)ING[p.id]=rec.ings;PSRC[p.id]=p.srcName==='Open Beauty Facts'?'obf':'cat';if(rec.barcode&&!BCD[rec.barcode])BCD[rec.barcode]={p:p.id};}
+export function registerCatalogProduct(rec) {
+  if (!rec?.p) return;
+  const product = rec.p;
+  const index = PRODUCTS.findIndex(item => item.id === product.id);
+  if (index === -1) PRODUCTS.push(product);
+  else PRODUCTS[index] = { ...PRODUCTS[index], ...product, b: product.b || PRODUCTS[index].b, typeLabel: product.typeLabel || PRODUCTS[index].typeLabel };
+  if (rec.ings?.length) ING[product.id] = rec.ings;
+  PSRC[product.id] = product.srcName === 'Open Beauty Facts' ? 'obf' : 'cat';
+  if (rec.barcode && !BCD[rec.barcode]) BCD[rec.barcode] = { p: product.id };
+}
 export class KhuzamaLogic extends React.Component {
 cur(){const P=this.props,S=this.state||{}; const QB=(()=>{try{return new URLSearchParams(window.location.search).get('skb')||null;}catch(e){return null;}})();
 const obv=S.ob??(P.ob!==undefined?P.ob!=='0':(!!P.start||!!QB));
@@ -294,6 +303,7 @@ rtab:S.rtab??(P.rtab||'face'),
 q:S.q??(P.query||''),
 qs:S.qs??(P.searched||''),
 ss:S.ss??(P.ss||'idle'),
+catIds:S.catIds??[],catRequest:S.catRequest??0,
 
 pid:S.pid??(P.pid||null),
 toast:S.toast??(P.tpin==='dup'?{msg:'في روتينك منتج بهذا الاسم من قبل',keep:true}:P.tpin==='add'?{msg:'أُضيف إلى روتيني'}:P.tpin==='remove'?{msg:'أُزيل من روتيني',undo:()=>{}}:null),
@@ -1090,18 +1100,34 @@ const cxLive=(c.cxk||[]).filter(x=>c.routine.some(r=>r.key===x.a)&&c.routine.som
 const rtItems=rtSorted.map((r,ri)=>{const g=grpOf(r),first=ri===0||grpOf(rtSorted[ri-1])!==g,gN=rtSorted.filter(x=>grpOf(x)===g).length,peers=rtSorted.filter(x=>grpOf(x)===g),pi=peers.indexOf(r),planned=g==='adv'?false:r.kind==='rx'?!!r.per:g!=='u';const sid=r.key.startsWith('s:')?r.key.slice(2):null,kw=sid&&STEPKW[sid],pr=r.prod&&PRODUCTS.find(x=>x.id===r.prod),pq=r.kind==='product'?PRODUCTS.find(x=>x.id===r.key.slice(2)):pr,px=pq&&PX[pq.id],fq=pq?(c.fqm||{})[pq.id]:undefined;const cxMine=cxLive.filter(x=>x.a===r.key||x.b===r.key),cxO=(c.cxo||'')===r.key;return {cxTag:cxMine.length>0,cxOpen:cxO,cxTog:()=>set({cxo:cxO?'':r.key}),cxAria:'قد يزيد التهيّج: '+r.title+(cxO?'. إخفاء التفاصيل':'. عرض التفاصيل'),cxLine:cxMine.length?cxMine.map(x=>'مع «'+cxNm(x.a===r.key?x.b:x.a)+'»: المصدر '+(x.r==='R01'?CXR[x.r].src:'AAD')+' · '+CXLV[CXR[x.r].lv][0]+'.').join(' ')+' أضفتِه بقرارك، وتقدرين تغيّرين الأيام أو تزيلين '+(cxMine.length>1?'أحدها':'أحدهما')+'.':'',hasNote:first&&g==='u',hasAdv:g==='adv',hasAdvNote:first&&g==='adv',hasHead:first,head:(g==='u'?'غير مجدولة':g==='rx'?'علاج موصوف':g==='adv'?'نصائح من الدليل':perName(c.rtab,g))+' ('+gN+')',canPlan:g!=='adv',unsched:g!=='adv'&&!planned,sched:planned,planText:planned?(r.kind==='rx'?perName(r.sec,r.per)+' · ':'')+daysLbl(r.days)+(r.rec&&r.rec.every>1?' · كل '+(r.rec.every===2?'أسبوعين':r.rec.every+' أسابيع'):'')+(r.paused?' · موقوف':''):'',edit:()=>set({ed:r.key}),ro:!!c.ro,nro:!c.ro,up:()=>mv(r,-1),down:()=>mv(r,1),upOff:pi===0,downOff:pi===peers.length-1,upOp:pi===0?0.35:1,downOp:pi===peers.length-1?0.35:1,upAria:'حرّكي إلى الأعلى: '+r.title,downAria:'حرّكي إلى الأسفل: '+r.title,title:r.title,isRx:r.kind==='rx',kind:r.kind==='rx'?'علاج موصوف · '+SEC[r.sec].label:(r.kind==='step'?(g==='adv'?'نصيحة من الدليل':'خطوة من الدليل'):r.manual?'منتج أضفتِه':'منتج')+' · '+SEC[r.sec].label+(r.detached?' · غير محفوظ في منتجاتي':''),icon:r.kind==='step'?'#i-steps':r.kind==='rx'?'#i-pause':kwIc((PRODUCTS.find(x=>'p:'+x.id===r.key)||{}).kw),
 hasFq:false,fqOpts:[[1,'1'],[2,'2'],[3,'3'],[4,'4+'],['u','ما أعرف']].map(([v,l])=>{const on=fq===v;return {label:l,on,sbg:on?'#FFFFFF':'transparent',sh:on?'0 1px 3px rgba(63,43,78,.2)':'none',fw:on?600:500,pick:()=>set({fqm:{...(c.fqm||{}),[pq.id]:v}})};}),bg:SEC[r.sec].tint,aria:'إزالة من روتيني: '+r.title,remove:()=>this.toggleR(r),
 hasSlot:!!kw,hasProd:!!pr,slotText:pr?pr.n:'لم تختاري منتجًا بعد',slotLabel:pr?'غيّري المنتج':'اختاري '+(kw?kw[1]:''),slotAria:(pr?'تغيير المنتج لخطوة: ':'اختيار منتج لخطوة: ')+r.title,
-slotPick:()=>{if(!kw)return;set({pick:{key:r.key,kw:kw[0],n:kw[1],title:r.title,sec:r.sec},screen:'products',q:kw[0],qs:kw[0],ss:'loading',pf:r.sec||'all'});clearTimeout(this._ts);this._ts=setTimeout(()=>set({ss:'done'}),900);top();},
+slotPick:()=>{if(!kw)return;set({pick:{key:r.key,kw:kw[0],n:kw[1],title:r.title,sec:r.sec},screen:'products',q:kw[0],qs:kw[0],ss:'loading',pf:r.sec||'all'});top();},
 slotClear:()=>set({routine:c.routine.map(x=>x.key===r.key?{...x,prod:null}:x)})};});
 const rcUp=(w)=>c.hp?(c.rc||[]):[w,...(c.rc||[]).filter(x=>x!==w)].slice(0,20);
-const doSearch=(e)=>{if(e&&e.preventDefault)e.preventDefault();const t=(c.q||'').trim();if(!t){set({qerr:true,qs:'',ss:'idle'});return;}if(c.off){set({qerr:false,ss:'error',qs:t,rc:rcUp(t)});return;}if(t===String(c.qs||'').trim()&&t.length>=2&&this.kzSearch)this.kzSearch(t);set({qerr:false,ss:'loading',qs:t,rc:rcUp(t)});clearTimeout(this._ts);this._ts=setTimeout(()=>set({ss:'done',qs:t}),900);};
+const searchState=(query)=>({
+  qs: query, qerr: false, ss: c.off ? 'error' : 'loading', catIds: [],
+  catRequest: c.catRequest + 1,
+  ...(query ? {rc: rcUp(query)} : {}),
+});
+const doSearch=(e)=>{e?.preventDefault();set(searchState((c.q||'').trim()));};
 const pfDef=[['all','الكل'],['face','الوجه'],['hair','الشعر'],['body','الجسم']];
 const pfChips=pfDef.map(([k,l])=>{const on=c.pf===k;return {sbg:on?'#FFFFFF':'transparent',sh:on?'0 1px 3px rgba(63,43,78,.2)':'none',fw:on?600:500,label:l,on,hasIc:k!=='all',ic:SEC[k]?SEC[k].icon:'',icCol:SEC[k]?SEC[k].main:'',bg:on?'#E3DCF0':'#FFFFFF',bc:on?'#77629A':'#E2DAEA',pick:()=>set({pf:k})};});
-const runQ=(w)=>{set({ptab:'find',q:w,qerr:false,ss:'loading',qs:w,rc:rcUp(w)});clearTimeout(this._ts);this._ts=setTimeout(()=>set({ss:'done',qs:w}),900);};
+const runQ=(w)=>set({...searchState(w),ptab:'find',q:w});
 const t=(c.qs||'').trim();
-const ifSel=c.ifk||[];const ifPass=(p)=>{if(!ifSel.length)return true;const nm=ING[p.id];if(!nm||!nm.length)return false;const r=ifSel.map(k=>nm.some(n=>idn(n).includes(k)));return c.ifm==='free'?r.every(x=>!x):r.every(x=>x);};const toks=nz(t).split(' ').map(stem).filter(w=>w.length>1);const foundAll=toks.length?PRODUCTS.map(p=>{const nn=nz(p.n),kw=nz(p.kw),al=p.alt.map(nz);const ex=toks.every(k=>nn.includes(k)||kw===k);const pr=!ex&&toks.every(k=>nn.includes(k)||kw===k||al.some(a=>a.includes(k)));return ex?{p,m:'exact'}:pr?{p,m:'prob'}:null;}).filter(Boolean):[];const found=foundAll.filter(x=>(c.pf==='all'||x.p.s===c.pf)&&(!c.fc||x.p.c==='full')&&ifPass(x.p)).sort((x,y)=>(x.m==='exact'?0:1)-(y.m==='exact'?0:1));
+const ifSel=c.ifk||[];const ifPass=(p)=>{if(!ifSel.length)return true;const nm=ING[p.id];if(!nm||!nm.length)return false;const r=ifSel.map(k=>nm.some(n=>idn(n).includes(k)));return c.ifm==='free'?r.every(x=>!x):r.every(x=>x);};
+const liveIds=new Set(c.catIds);
+const toks=nz(t).split(' ').map(stem).filter(w=>w.length>1);
+const foundAll=PRODUCTS.flatMap(p=>{
+  if (liveIds.has(p.id) && !t) return [{p,m:'browse'}];
+  const name=nz(p.n), keyword=nz(p.kw), aliases=p.alt.map(nz);
+  const matchesName=k=>name.includes(k)||keyword===k;
+  if (toks.length && toks.every(matchesName)) return [{p,m:'exact'}];
+  if (liveIds.has(p.id) || (toks.length && toks.every(k=>matchesName(k)||aliases.some(a=>a.includes(k))))) return [{p,m:'prob'}];
+  return [];
+});
+const found=foundAll.filter(x=>(c.pf==='all'||x.p.s===c.pf)&&(!c.fc||x.p.c==='full')&&ifPass(x.p)).sort((x,y)=>(x.m==='prob'?1:0)-(y.m==='prob'?1:0));
 const ifEx=ifSel.length?foundAll.filter(x=>(c.pf==='all'||x.p.s===c.pf)&&(!c.fc||x.p.c==='full')&&!(ING[x.p.id]&&ING[x.p.id].length)).length:0;
 const pickProduct=(p)=>{const pk=c.pick;if(!pk)return;const it=c.routine.find(r=>r.key===pk.key);set({routine:c.routine.map(r=>r.key===pk.key?{...r,prod:p.id}:r),pick:null,screen:'routine',rtab:it?it.sec:c.rtab});top();this.toast('ربطنا المنتج بالخطوة');};
-const prodView=(p,m)=>{const x0=PX[p.id],pk=c.pick,chosen=!!pk&&c.routine.some(r=>r.key===pk.key&&r.prod===p.id),cm=COMP[p.c],added=pk?chosen:inR('p:'+p.id);const rv=rateOf(p);return {rtOk:rv.ok,rtL:rv.ok?rv.lbl:'بلا تقييم',rtFg:rv.ok?rv.fg:'#675674',rtBg:rv.ok?rv.bg:'#F0EEF3',n:p.n,b:p.b?p.b+' (كما وردت في السجل)':'العلامة التجارية غير مسجّلة',sl:SEC[p.s].label,ty:TYL[p.kw]||p.kw,tpl:!!p.tpl,hasAct:!!(x0&&x0.act.length),actL:x0?'يُفحص: '+x0.act.map(a=>ACTS[a]).join('، '):'',ml:m==='exact'?'مطابق لبحثك':'نتيجة محتملة',mcol:m==='exact'?'#3F2B4E':'#675674',mbg:m==='exact'?'#E3DCF0':'transparent',mbd:m==='exact'?'1px solid #E3DCF0':'1px dashed #77629A',cl:cm.l,cbg:cm.bg,cicon:cm.icon,added,aicon:added?'#i-check':'#i-plus',addLabel:pk?(chosen?'مختار للخطوة':'اختاري للخطوة'):(added?'أُضيف':'أضيفي إلى روتيني'),aria:'تفاصيل ومصدر: '+p.n,
+const prodView=(p,m)=>{const x0=PX[p.id],pk=c.pick,chosen=!!pk&&c.routine.some(r=>r.key===pk.key&&r.prod===p.id),cm=COMP[p.c],added=pk?chosen:inR('p:'+p.id);const rv=rateOf(p);return {rtOk:rv.ok,rtL:rv.ok?rv.lbl:'بلا تقييم',rtFg:rv.ok?rv.fg:'#675674',rtBg:rv.ok?rv.bg:'#F0EEF3',n:p.n,b:p.b?p.b+' (كما وردت في السجل)':'العلامة التجارية غير مسجّلة',sl:SEC[p.s].label,ty:p.typeLabel||TYL[p.kw]||p.kw,tpl:!!p.tpl,hasAct:!!(x0&&x0.act.length),actL:x0?'يُفحص: '+x0.act.map(a=>ACTS[a]).join('، '):'',ml:m==='browse'?'':m==='exact'?'مطابق لبحثك':'نتيجة محتملة',mcol:m==='exact'?'#3F2B4E':'#675674',mbg:m==='exact'?'#E3DCF0':'transparent',mbd:m==='exact'?'1px solid #E3DCF0':'1px dashed #77629A',cl:cm.l,cbg:cm.bg,cicon:cm.icon,added,aicon:added?'#i-check':'#i-plus',addLabel:pk?(chosen?'مختار للخطوة':'اختاري للخطوة'):(added?'أُضيف':'أضيفي إلى روتيني'),aria:'تفاصيل ومصدر: '+p.n,
 open:()=>{set({screen:'product',pid:p.id,pfrom:null,...(c.hp?{}:{hv:[p.id,...(c.hv||[]).filter(x=>x!==p.id)].slice(0,20)})});top();},toggle:pk?()=>pickProduct(p):()=>this.toggleR({key:'p:'+p.id,kind:'product',title:p.n,sec:p.s})};};
 const presults=found.map(x=>prodView(x.p,x.m));
 const STL={have:'عندي',bad:'ما ناسبني'},STO=['have','bad'],STD={have:'موجود لديك الحين',bad:'جرّبته وما ناسبني'};
@@ -1415,8 +1441,8 @@ ldPlain:()=>{if(!ldRec)return;const pl=c.lib,k=ldRec.key;set({lib:pl.filter(l=>l
 rtEmpty:rtItems.length===0,rtHas:rtItems.length>0,
 q:c.q,qs:t,onQ:(e)=>set({q:e&&e.target?e.target.value:'',qerr:false}),qerr:c.qerr,doSearch,pfChips,
 sugg:TYPEQ.map(w=>({t:w,pick:()=>runQ(w)})),rcList:(c.rc||[]).slice(0,5).map(w=>({t:w,pick:()=>runQ(w)})),rcHas:(c.rc||[]).length>0,rcClear:()=>set({rc:[]}),
-psManual:c.ss!=='loading',psIdle:c.ss==='idle'||c.ss==='empty',psLoad:c.ss==='loading'||(c.ss==='done'&&!!(this.state||{}).catBusy&&presults.length===0),psErr:(c.ss==='error'&&!c.off)||(c.ss==='done'&&!!(this.state||{}).catErr&&!(this.state||{}).catBusy&&presults.length===0),psNone:c.ss==='done'&&presults.length===0&&foundAll.length===0&&!(this.state||{}).catErr&&!(this.state||{}).catBusy,psFilt:c.ss==='done'&&presults.length===0&&foundAll.length>0,psRes:c.ss==='done'&&presults.length>0,psSoft:c.ss==='done'&&presults.length>0&&!!(this.state||{}).catErr&&!(this.state||{}).catBusy,
-pcount:presults.length,ptxt:nTxt(presults.length,'نتيجة واحدة','نتيجتان','نتائج','نتيجة'),allTxt:nTxt(foundAll.length,'نتيجة واحدة','نتيجتان','نتائج','نتيجة'),fcOn:!!c.fc,fcBg:c.fc?'#E3DCF0':'#FFFFFF',fcBd:c.fc?'1px solid #77629A':'1px solid #E2DAEA',fcToggle:()=>set({fc:!c.fc}),fcReset:()=>set({pf:'all',fc:false,ifk:[]}),presults,clearSearch:()=>set({q:'',qs:'',ss:'idle'}),
+psManual:c.ss!=='loading',psIdle:!t,psLoad:c.ss==='loading',psOff:c.ss==='error'&&c.off,psErr:(c.ss==='error'&&!c.off)||(c.ss==='fallback'&&!presults.length),psSoft:c.ss==='fallback'&&presults.length>0,psNone:c.ss==='done'&&presults.length===0&&foundAll.length===0,psFilt:c.ss==='done'&&presults.length===0&&foundAll.length>0,psRes:(c.ss==='done'||c.ss==='fallback')&&presults.length>0,retrySearch:()=>set(searchState(t)),
+pcount:presults.length,ptxt:nTxt(presults.length,'نتيجة واحدة','نتيجتان','نتائج','نتيجة'),allTxt:nTxt(foundAll.length,'نتيجة واحدة','نتيجتان','نتائج','نتيجة'),fcOn:!!c.fc,fcBg:c.fc?'#E3DCF0':'#FFFFFF',fcBd:c.fc?'1px solid #77629A':'1px solid #E2DAEA',fcToggle:()=>set({fc:!c.fc}),fcReset:()=>set({pf:'all',fc:false,ifk:[]}),presults,clearSearch:()=>set({...searchState(''),q:''}),
 pd,prodBack:go(c.pfrom||'products'),
 addedNote:c.addedA>0?(c.addedA===1?'عدا نصيحة واحدة تقرئينها في «روتيني»':'عدا '+c.addedA+' نصائح تقرئينها في «روتيني»'):'',addedTitle:c.addedN===1?'أُضيفت خطوة واحدة إلى روتيني':c.addedN===2?'أُضيفت خطوتان إلى روتيني':'أُضيفت '+c.addedN+' خطوات إلى روتيني',
 

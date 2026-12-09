@@ -72,6 +72,17 @@ function mergeData(dev, cloud) {
 
 const hasData = (d) => !!d && Object.keys(d).length > 0
 
+function catalogRequest(state, props) {
+  state = state ?? {}
+  if ((state.screen ?? props.start) !== 'products' || ((state.ptab ?? props.ptab) === 'mine' && !state.pick)) return null
+  return {
+    query: String(state.qs ?? props.searched ?? '').trim(),
+    section: state.pf ?? props.pf ?? 'all',
+    offline: state.off ?? (props.off === '1'),
+    sequence: state.catRequest || 0,
+  }
+}
+
 export class KhuzamaApp extends KhuzamaLogic {
   constructor(props) {
     super(props)
@@ -87,6 +98,8 @@ export class KhuzamaApp extends KhuzamaLogic {
 
   componentDidMount() {
     if (super.componentDidMount) super.componentDidMount()
+    const catalog = catalogRequest(this.state, this.props)
+    if (catalog) this.kzSearch(catalog)
     this._authSub = A.sb.auth.onAuthStateChange((ev, session) => {
       if (ev === 'SIGNED_IN' && session) setTimeout(() => this.kzAfterOAuth(session.user), 0)
       if (ev === 'SIGNED_OUT' && this.state.acct === 'in' && !this._signingOut) this.setState({ acct: 'guest', asy: 'exp' })
@@ -95,16 +108,17 @@ export class KhuzamaApp extends KhuzamaLogic {
 
   componentWillUnmount() {
     if (super.componentWillUnmount) super.componentWillUnmount()
+    this._catalogController?.abort()
     try { this._authSub.data.subscription.unsubscribe() } catch (e) { /* ignore */ }
   }
 
   componentDidUpdate(prevProps, prevState) {
     if (!this.state) return // تغيّر الخصائص (مقاس الشاشة) قبل أول setState
     save(this.state)
-    const q = String(this.state.qs || '').trim()
-    if (q !== String((prevState && prevState.qs) || '').trim() && q.length >= 2) {
-      clearTimeout(this._catT)
-      this._catT = setTimeout(() => this.kzSearch(q), 350)
+    const catalog = catalogRequest(this.state, this.props)
+    if (JSON.stringify(catalog) !== JSON.stringify(catalogRequest(prevState, prevProps))) {
+      if (catalog) this.kzSearch(catalog)
+      else this._catalogController?.abort()
     }
     if (this.state.acct === 'in' && !this._pulling) {
       const a = JSON.stringify(pick(this.state, DATA_KEYS))
@@ -123,19 +137,25 @@ export class KhuzamaApp extends KhuzamaLogic {
     saveCat(this._cat)
   }
 
-  kzSearch(q) {
-    this.setState({ catBusy: true })
-    CAT.searchCatalog(q)
-      .then((rows) => {
-        if (String(this.state.qs || '').trim() !== q) return
-        const recs = rows.map(CAT.toProduct)
-        // نتائج المقابل الإنجليزي (غسول → cleanser) تُوسم بكلمة البحث العربية حتى تظهر في القائمة
-        if (CAT.enTerm(q)) recs.forEach((r) => { if (!r.p.alt.includes(q)) r.p.alt.push(q) })
-        recs.forEach(registerCatalogProduct)
-        this.kzKeep(recs)
-        this.setState({ catN: (this.state.catN || 0) + 1, catErr: false, catBusy: false })
-      })
-      .catch(() => this.setState({ catErr: true, catBusy: false }))
+  async kzSearch({ query, section, offline }) {
+    this._catalogController?.abort()
+    if (offline) {
+      this.setState({ ss: 'error', catIds: [] })
+      return
+    }
+    const controller = new AbortController()
+    this._catalogController = controller
+    this.setState({ ss: 'loading', catIds: [] })
+    try {
+      const rows = await CAT.searchCatalog(query, { section, signal: controller.signal })
+      if (controller.signal.aborted) return
+      const recs = rows.map(CAT.toProduct)
+      recs.forEach(registerCatalogProduct)
+      this.kzKeep(recs)
+      this.setState({ ss: 'done', catIds: recs.map(rec => rec.p.id) })
+    } catch {
+      if (!controller.signal.aborted) this.setState({ ss: 'fallback', catIds: [] })
+    }
   }
 
   kzBarcode(code) {
