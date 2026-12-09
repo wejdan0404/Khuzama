@@ -119,17 +119,23 @@ async function withTaxonomy(rows, signal) {
   }
 }
 
-async function browseCatalog({ section, slugs, limit, offset = 0, signal }) {
+// اسم المكوّن كما في فلتر التطبيق (niacinamide، salicylic acid) → وسم الكتالوج (en:niacinamide، en:salicylic-acid)
+export const ingTag = (k) => 'en:' + String(k).trim().toLowerCase().replace(/\s+/g, '-')
+
+async function browseCatalog({ section, slugs, limit, offset = 0, signal, ingredients = [] }) {
   const params = new URLSearchParams({
     select: typeFields,
     visibility: 'eq.published',
     // منتجات «multi» (12,507 منشورة) تخص أكثر من قسم، فتظهر في كل الأقسام
-    domain: departments.includes(section) ? `in.(${section},multi)` : `in.(${departments.join(',')},multi)`,
+    // قسم محدد = منتجات القسم فقط (منتجات multi تُعرض «غير محدد» فتختفي بفلتر القسم)؛ «الكل» يشمل multi
+    domain: departments.includes(section) ? `eq.${section}` : `in.(${departments.join(',')},multi)`,
     order: 'name.asc,id.asc',
     limit: String(limit),
     offset: String(offset),
   })
   if (slugs) params.set('type.slug', `in.(${slugs.join(',')})`)
+  // فلتر «يحتوي على» يُطبَّق في الكتالوج كله قبل التقسيم إلى صفحات
+  if (ingredients.length) params.set('ingredients_tags', `cs.{${ingredients.map(k => JSON.stringify(ingTag(k))).join(',')}}`)
   const response = await fetch(`${SUPABASE_URL}/rest/v1/products?${params}`, {
     headers: { ...apiHeaders, Prefer: 'count=exact' },
     signal,
@@ -155,7 +161,7 @@ async function browseCatalog({ section, slugs, limit, offset = 0, signal }) {
 export const PAGE = 30
 
 // يرجع { rows, total, hasMore }. total معروف لتصفّح الأنواع (غسول، شامبو…)، وغير معروف للبحث بالاسم.
-export async function searchCatalog(query, { section, signal, offset = 0 } = {}) {
+export async function searchCatalog(query, { section, signal, offset = 0, ingredients = [] } = {}) {
   const normalized = normalizeQuery(query)
   const alias = queryAliases.get(normalized) ?? normalized
   const exactType = exactTypes.get(alias)
@@ -175,7 +181,7 @@ export async function searchCatalog(query, { section, signal, offset = 0 } = {})
     const rows = [...new Map(responses.flatMap(result => result.status === 'fulfilled' ? result.value : []).map(row => [row.id, row])).values()]
     return { rows: await withTaxonomy(rows, signal), total: null, hasMore: false }
   }
-  const { rows, total } = await browseCatalog({ section, slugs, limit: PAGE, offset, signal })
+  const { rows, total } = await browseCatalog({ section, slugs, limit: PAGE, offset, signal, ingredients })
   return { rows, total, hasMore: total != null ? offset + rows.length < total : rows.length === PAGE }
 }
 
