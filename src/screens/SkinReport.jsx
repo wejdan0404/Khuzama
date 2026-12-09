@@ -264,7 +264,7 @@ export function SkinReport({ v }) {
             <strong>وش تبين تسوين بخصوص {L.name}؟</strong>
             <span>نعرض لك خيارات واضحة مع فايدة وقيد كل خيار، وتختارين أنتِ، أو نقترح لك ونقول ليش.</span>
           </div>
-          <button type="button" className="btn bp press" onClick={() => v.skGuide(L.k)}>اختاري مسار عنايتك</button>
+          <button type="button" className="btn bp press" onClick={() => v.skGuide(L.k, pri.map((p) => p.x.k))}>اختاري مسار عنايتك</button>
         </div>
       </section>
 

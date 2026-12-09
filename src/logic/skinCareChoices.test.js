@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getSkinCareChoices } from './skinCareChoices.js'
+import { getSkinCareChoices, getIngredientOptions } from './skinCareChoices.js'
 
 const base = { symptom: 'no', treatment: 'no', preference: 'simple', hasRoutine: true }
 
@@ -36,4 +36,20 @@ test('offers observation only when symptoms or treatment are unknown', () => {
     assert.equal(result.suggested, null)
     assert.deepEqual(result.options.map(item => item.id), ['track'])
   }
+})
+
+test('offers studied ingredients for a goal covered by the consensus, never as the automatic pick', () => {
+  const result = getSkinCareChoices({ ...base, goal: 'spots' })
+  assert.deepEqual(result.options.map(item => item.id), ['review', 'basics', 'targeted', 'track'])
+  assert.equal(result.suggested, 'review')
+  assert.ok(!getSkinCareChoices({ ...base, goal: 'tex' }).options.some(item => item.id === 'targeted'))
+})
+
+test('puts an ingredient that serves more of her goals first, and holds retinoids in pregnancy', () => {
+  const open = getIngredientOptions({ goal: 'spots', alsoGoals: ['red'], pregnant: 'no' })
+  assert.equal(open.shown[0].id, 'niacinamide')
+  assert.equal(open.multi.id, 'niacinamide')
+  const preg = getIngredientOptions({ goal: 'spots', pregnant: 'unsure' })
+  assert.ok(!preg.shown.some(x => x.id === 'retinoid'))
+  assert.deepEqual(preg.held.map(x => x.id), ['retinoid'])
 })
