@@ -3,6 +3,7 @@ import { sendFeedback } from '../backend/feedback.js'
 // GENERATED from the Claude Design file by port.mjs — do not edit by hand.
 import React from 'react'
 import { KhuzamaTemplate } from '../screens/Template.jsx'
+import { SkinCareGuide } from '../screens/SkinCareGuide.jsx'
 import { TITLES as SKB_TITLES } from '../screens/sknBoards.js'
 import { FLOW as SKB_FLOW } from './sknFlow.js'
 
@@ -355,14 +356,16 @@ return {sec,flag,mixed:ids.some(i=>isU(a[i])),steps,summary:SUMM[sec][first]||SU
 toAr(v){return String(v==null?'':v).replace(/[0-9]/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]);}
 aNorm(v){return String(v||'').trim().toLowerCase().slice(0,254);}
 toast(msg,undo,keep){clearTimeout(this._tt);this.setState({toast:{msg,undo,keep:!!keep}});if(!keep)this._tt=setTimeout(()=>this.setState({toast:null}),undo?8000:5000);}
-skRun(){clearTimeout(this._sk);const step=(n)=>{if(this.cur().screen!=='skproc')return;if(n>=3){const c2=this.cur();const r={id:'r'+Date.now(),d:c2.today,seed:((c2.sk.length*4+3)%9)+1};this.setState({sk:[...c2.sk,r],skid:r.id,screen:'skrep',skdel:false});try{window.scrollTo(0,0);}catch(e){}this.toast('اكتمل التحليل. حفظنا الرصد بلا صورة');return;}this.setState({skpg:n+1});this._sk=setTimeout(()=>step(n+1),800);};this._sk=setTimeout(()=>step(0),600);}
+skRun() {
+  this.setState({ screen: 'skrep', skpg: 0, skbh: [] })
+}
 xVals(c,H){
 const {set,top,segOpts,togLog,tdAll,tdDue,logHas,TD,PN,POR,a,isAdv,isEss,aMaskT}=H;
 const dl=(d)=>['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][new Date(d+'T12:00:00').getDay()]+' '+Number(d.slice(8))+' '+MONTHS[Number(d.slice(5,7))-1];
 const addD=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const zTot=(r,zi)=>r?SKL.reduce((q,l,li)=>q+(c.skl.includes(l[0])?skCnt(r.seed,li,zi):0),0):0;
 const startGuide=()=>{set({screen:'sections',editing:false,answers:{},qi:0,rsec:null,pv:null,pvh:[]});top();};
-const skStart=()=>{set({screen:'skb',skb:'consent',skbh:[]});top();};
+const skStart=()=>{set({screen:'skguide',skb:null,skbh:[]});top();};
 const skAddNote=()=>{set({screen:'jnote',jed:{id:null,txt:'',tags:[]},jdel:false});top();};
 const skToExp=()=>{set({screen:'skexp'});top();};
 const cu=()=>this.cur();
@@ -510,7 +513,7 @@ x_kBack:()=>{set({screen:rep?'skrep':'track',tsp:'skn'});top();},
 x_kAllAsk:!!X.skall,x_kAllNo:!X.skall,x_kAsk:()=>sx({skall:true}),x_kKeep:()=>sx({skall:false}),
 x_kAllDel:()=>{set({sk:[],skid:null,screen:'track',tsp:'skn'});sx({skall:false,skrem:'n'});top();this.toast('حذفنا كل تحليلات البشرة من هذا الجهاز');},
 x_kN:sk.length+(sk.length===1?' تحليل محفوظ':sk.length===2?' تحليلان محفوظان':' تحليلات محفوظة'),
-x_openSkp:openS('xskp','skrep'),
+x_openSkp:openS('xprof','track'),
 x_camPoor:c.skcam==='poor',x_camPoorT:{light:'الإضاءة ضعيفة',face:'الوجه خارج الإطار',blur:'الصورة غير ثابتة'}[X.cqr]||'الصورة غير واضحة',
 x_camPoorB:{light:'اتجهي نحو مصدر ضوء ثابت، وتجنّبي الإضاءة من الخلف.',face:'اجعلي وجهك كله داخل الإطار البيضاوي، ثم ثبّتي الجهاز.',blur:'ثبّتي الجهاز وانتظري لحظة قبل الالتقاط.'}[X.cqr]||'أعيدي المحاولة في مكان أوضح.',
 x_camAgain:()=>set({skcam:'ready'})});
@@ -809,9 +812,9 @@ jpAreas,jpIsNew:!jpOne,jpIsOne:!!jpOne,jpOneLabel:jpOne?arName(jpOne.area):'',jp
 jpSave:()=>{const c2=cu();const v=c2.jpv;if(!v||v.id)return;set({jp:[...c2.jp,{id:'p'+Date.now(),d:c2.today,area:v.area}],screen:'track',tsp:'jrn',jpv:null});top();this.toast('حفظنا الصورة على هذا الجهاز');},
 jpDel:()=>{const c2=cu();const v=c2.jpv;set({jp:c2.jp.filter(p=>p.id!==(v&&v.id)),screen:'track',tsp:'jrn',jpv:null,jdel:false});top();this.toast('حذفنا الصورة');},
 // skin entry
-skHas:sk.length>0,skNone:sk.length===0,skCount:sk.length,skLastDate:rep?dl(sk[sk.length-1].d):'',skHist:sorted.map(r=>({label:dl(r.d),aria:'افتحي تحليل '+dl(r.d),open:()=>{set({screen:'skrep',skid:r.id,skdel:false});top();}})),
+skHas:false,skNone:true,skCount:sk.length,skLastDate:rep?dl(sk[sk.length-1].d):'',skHist:sorted.map(r=>({label:dl(r.d),aria:'افتحي تحليل '+dl(r.d),open:()=>{set({screen:'skrep',skid:r.id,skdel:false});top();}})),
 skOpenLast:()=>{set({screen:'skrep',skid:sk.length?sk[sk.length-1].id:null,skdel:false});top();},
-skStart:()=>{set({screen:'skb',skb:'consent',skbh:[]});top();},
+skStart:()=>{set({screen:'skguide',skb:null,skbh:[]});top();},
 skCanCmp:sk.length>1,skNoCmp:sk.length<2,
 skSave:()=>this.toast('حفظنا التقرير في «تحليل بشرتي»'),skToCmp:()=>{set({screen:'skcmp',skf:null,skt:null});top();},
 skToEntry:goT('skn'),
@@ -849,7 +852,27 @@ const pid=item.kind==='product'?item.key.slice(2):null,px=pid&&PX[pid];if(!skip&
 }
 componentDidMount(){if(typeof window==="undefined"||typeof document==="undefined")return;this._hu=false;let last=0,busy=false;const ysOf=(ev)=>{const t=ev&&ev.target;if(t&&t.nodeType===1&&t!==document.body&&t!==document.documentElement){const r=document.querySelector(".kz");return(r&&t.contains(r))?t.scrollTop:null;}return window.pageYOffset||document.documentElement.scrollTop||0;};const run=(ev)=>{if(busy)return;const y=ysOf(ev);if(y===null)return;busy=true;requestAnimationFrame(()=>{busy=false;if(this._hu)return;const hid=!!(this.state&&this.state.hdrHide);const d=y-last;if(y<64){if(hid)this.setState({hdrHide:false});last=y;}else if(d>10){if(!hid)this.setState({hdrHide:true});last=y;}else if(d<-10){if(hid)this.setState({hdrHide:false});last=y;}});};this._hs=run;document.addEventListener("scroll",run,{passive:true,capture:true});}
 componentWillUnmount(){this._hu=true;try{document.removeEventListener("scroll",this._hs,{capture:true});}catch(e){}clearTimeout(this._cxT);clearTimeout(this._tt);clearTimeout(this._tr);clearTimeout(this._ts);clearTimeout(this._tg);clearTimeout(this._tb);clearTimeout(this._ta);clearTimeout(this._tsh);}
-render(){return KhuzamaTemplate(this.renderVals())}
+render() {
+  const c = this.cur()
+  const legacySkin = ['skb', 'skprep', 'skcam', 'skproc', 'skrep', 'skzone', 'skcmp', 'skexp', 'xskp']
+  if (c.screen === 'skguide' || legacySkin.includes(c.screen)) {
+    const faceRoutine = c.routine.filter(item => item.sec === 'face')
+    const open = (screen, extra = {}) => {
+      this.setState({ screen, ...extra })
+      window.scrollTo(0, 0)
+    }
+    return React.createElement(SkinCareGuide, {
+      demoInitially: legacySkin.includes(c.screen),
+      hasRoutine: faceRoutine.some(item => item.kind !== 'rx' && !item.paused),
+      hasTreatment: !!c.rxs?.includes('face') || faceRoutine.some(item => item.kind === 'rx'),
+      preferences: c.x,
+      onBack: () => open('track', { tsp: 'skn', skb: null }),
+      onRoutine: () => open('rcheck', { rtab: 'face' }),
+      onNote: () => open('jnote', { jed: { id: null, txt: '', tags: [] }, jdel: false }),
+    })
+  }
+  return KhuzamaTemplate(this.renderVals())
+}
 renderVals(){
 const c=this.cur(),a=c.answers,P=this.props;
 const set=(o)=>this.setState(o&&o.screen==='result'?{...o,ob:true}:o);
