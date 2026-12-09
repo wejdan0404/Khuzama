@@ -265,7 +265,9 @@ const PZ={fh:[54,23],ey:[35,45.5],ck:[68,57],ns:[53,52],ch:[53,68]};const PZL={f
 const JTAGS=[['prod','منتج جديد'],['rout','تغيير في روتيني'],['sleep','نوم أو توتر'],['weather','طقس أو سفر'],['none','لا شيء تغيّر']];
 const JAREAS=[['face','الوجه','#i-face'],['hair','الشعر وفروة الرأس','#i-hair'],['body','الجسم','#i-body']];
 const SKPREP=[['light','خلّي الضوء قدّامك','قفي مقابل نافذة أو ضوء ثابت، مو وراك.','#i-sun'],['clean','وجه بدون مكياج ثقيل','المكياج يخفي تفاصيل بشرتك.','#i-face'],['hair','الشعر بعيد عن وجهك','اجمعيه أو ثبّتيه للخلف.','#i-hair'],['glass','شيلي النظارة','عشان يبان محيط العين كامل.','#i-glasses']];
-const skCnt=(seed,li,zi)=>((seed*7+li*7+zi*3+li*zi)%10);
+// بيانات توضيحية لصورة المودل: توزيع معقول لكل طبقة على المناطق (الجبهة، محيط العين، الخدّان، الأنف، الذقن) مع اختلاف بسيط بين تحليل وآخر
+const SKBASE=[[4,1,6,8,3],[3,2,5,1,2],[1,2,6,4,2],[5,1,4,3,5],[4,7,1,0,1],[6,1,3,8,4]];
+const skCnt=(seed,li,zi)=>Math.max(0,Math.min(9,((SKBASE[li]||[])[zi]||0)+((seed*7+li*3+zi*5)%3)-1));
 
 // منتجات الكتالوج الحي (Supabase): تُسجَّل هنا لتعمل معها الشاشات نفسها.
 export function registerCatalogProduct(rec){if(!rec||!rec.p)return;const p=rec.p;if(!PRODUCTS.some(x=>x.id===p.id))PRODUCTS.push(p);if(rec.ings&&rec.ings.length)ING[p.id]=rec.ings;PSRC[p.id]=p.srcName==='Open Beauty Facts'?'obf':'cat';if(rec.barcode&&!BCD[rec.barcode])BCD[rec.barcode]={p:p.id};}
@@ -828,7 +830,7 @@ camAllow:()=>set({skcam:'ready'}),camDeny:()=>set({skcam:'denied'}),camRetry:()=
 camShot:()=>{const cq=(this.props||{}).cq||(cu().x||{}).cqf;if(cq){set({skcam:'poor',x:{...(cu().x||{}),cqr:cq}});return;}set({screen:'skb',skb:'review',skbh:[{screen:'skcam',skcam:'ready'}]});top();},
 procRows,procPct:Math.round(c.skpg/3*100)+'%',procCancel:()=>{clearTimeout(this._sk);set({screen:'track',tsp:'skn',skpg:0});top();},
 // report
-skRepDate:rep?dl(rep.d):'',skLayers,skRings,skZones,skSelN:selL.length,
+skRepDate:rep?dl(rep.d):'',skRD:rep?{m:SKL.map((_,li)=>SKZ.map((_,zi)=>skCnt(rep.seed,li,zi))),pm:prev?SKL.map((_,li)=>SKZ.map((_,zi)=>skCnt(prev.seed,li,zi))):null,prevDate:prev?dl(prev.d):''}:null,skOpenB:(k)=>{set({screen:'skb',skb:k,skbh:[{screen:'skrep'}]});top();},skOpenZoneK:(k)=>{set({screen:'skzone',skz:k});top();},skLayers,skRings,skZones,skSelN:selL.length,
 skBackRep:()=>{set({screen:rep?'skrep':'track',tsp:'skn'});top();},
 skAddNote:()=>{set({screen:'jnote',jed:{id:null,txt:'',tags:[]},jdel:false});top();},
 skToExp:()=>{set({screen:'skexp'});top();},
