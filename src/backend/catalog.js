@@ -2,7 +2,27 @@ import { SUPABASE_URL, SUPABASE_KEY } from './config.js'
 
 // البحث في كتالوج المنتجات على Supabase (سجلات منشورة، غير مراجَعة).
 // يُرسل نص البحث أو الباركود فقط، بدون أي معلومة عن المستخدمة.
+// v2 (مهاجرة 0007): ترتيب ثابت، استبعاد غير المنشور قبل القطع، حتى 50 نتيجة.
+// إذا ما كانت مطبّقة بعد على قاعدة البيانات نرجع للدالة الحالية مرة وحدة ونتذكّر ذلك.
+let V2 = true
 async function rpc(body) {
+  if (V2 && !body.bc) {
+    try {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/khuzama_catalog_search_v2', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: body.q, lim: 50 }),
+      })
+      if (r.ok) return r.json()
+      if (r.status === 404 || r.status === 400) V2 = false
+      else throw new Error('catalog ' + r.status)
+    } catch (e) {
+      if (V2) throw e
+    }
+  }
+  return rpc1(body)
+}
+async function rpc1(body) {
   const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/khuzama_catalog_search', {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },

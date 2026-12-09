@@ -9,10 +9,10 @@ language sql stable security definer set search_path = public, extensions as $$
   with pat as (select '%' || trim(coalesce(q,'')) || '%' as p, trim(coalesce(q,'')) as t),
   hits as (
     (select p.id from products p, pat where length(pat.t) >= 2 and p.visibility = 'published'
-       and (dom is null or p.domain = dom) and p.name ilike pat.p limit 2000)
+       and (dom is null or p.domain = dom) and p.name ilike pat.p limit 1000)
     union
     (select p.id from products p join brands b on b.id = p.brand_id, pat where length(pat.t) >= 2 and p.visibility = 'published'
-       and (dom is null or p.domain = dom) and b.name ilike pat.p limit 2000)
+       and (dom is null or p.domain = dom) and b.name ilike pat.p limit 1000)
   )
   select p.id, p.name, b.name, p.domain, p.category, p.barcode, p.ingredients_tags, s.name, p.source_url, p.verification_status
   from hits h
