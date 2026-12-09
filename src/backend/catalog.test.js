@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { catalogTypeLabels, enTerm, searchCatalog, toProduct } from './catalog.js'
+import { catalogQuery, catalogTypeLabels, enTerm, searchCatalog, toProduct } from './catalog.js'
 
 test('common Arabic product words also search the English catalog name', () => {
   assert.equal(enTerm('غسول للوجه'), 'cleanser')
@@ -91,4 +91,58 @@ test('the "contains" ingredient filter is sent to the catalog so it covers every
   })
   const res = await searchCatalog('', { ingredients: ['niacinamide', 'salicylic acid'] })
   assert.equal(res.rows.length, 0)
+})
+
+test('English and Arabic names for a category use the same catalog filter', async (t) => {
+  const requests = []
+  t.mock.method(globalThis, 'fetch', async input => {
+    const url = new URL(input)
+    requests.push(url.searchParams.get('type.slug'))
+    return Response.json([], { headers: { 'content-range': '*/0' } })
+  })
+  for (const term of ['كريم اليدين', 'HAND CREAM', 'غَسُول الوَجه', 'Face-Wash', 'شامبو', 'shampoo']) {
+    assert.equal((await searchCatalog(term)).total, 0)
+  }
+  assert.deepEqual(requests, [
+    'in.(hand_cream)', 'in.(hand_cream)', 'in.(cleanser)', 'in.(cleanser)',
+    'in.(shampoo,medicated_shampoo)', 'in.(shampoo,medicated_shampoo)',
+  ])
+})
+
+test('a bilingual brand and category query does not return unrelated products from the brand', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (input, options) => {
+    assert.match(new URL(input).pathname, /\/rpc\/khuzama_catalog_search/)
+    const request = JSON.parse(options.body)
+    return Response.json(request.q === 'CeraVe' ? [
+      { id: 'cleanser', name: 'Foaming Face Cleanser', brand: 'CeraVe', category: 'face wash' },
+      { id: 'sunscreen', name: 'Mineral Sunscreen', brand: 'CeraVe', category: 'sunscreen' },
+      { id: 'incorrect', name: 'CeraVe Cleanser', brand: 'Different Brand', category: 'face wash' },
+    ] : [])
+  })
+  for (const term of ['غسول CeraVe', 'CeraVe cleanser', 'غسول سيرافي الرغوي']) {
+    const { rows } = await searchCatalog(term)
+    assert.deepEqual(rows.map(row => row.id), ['cleanser'])
+  }
+  assert.equal(catalogQuery('Face & Body Cream').term, 'Face & Body Cream')
+  assert.equal(catalogQuery('Face & Body Cream').slugs, null)
+})
+
+test('Arabic product names can match the separate Arabic title field', async (t) => {
+  t.mock.method(globalThis, 'fetch', async input => {
+    const url = new URL(input)
+    if (url.pathname.includes('/rpc/')) return Response.json([])
+    assert.equal(url.searchParams.get('name_ar'), 'ilike.*عناية يومية*')
+    assert.equal(url.searchParams.get('visibility'), 'eq.published')
+    return Response.json([{ id: 'arabic-name', name: 'Daily Care', domain: 'body' }])
+  })
+  assert.equal((await searchCatalog('عناية يومية')).rows[0].name, 'Daily Care')
+})
+
+test('an Arabic-digit barcode pasted into the search uses the exact barcode lookup', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (input, options) => {
+    assert.equal(new URL(input).pathname, '/rest/v1/rpc/khuzama_catalog_search')
+    assert.deepEqual(JSON.parse(options.body), { bc: '3560070881673', lim: 1 })
+    return Response.json([{ id: 'barcode', name: 'Face & Body Cream' }])
+  })
+  assert.equal((await searchCatalog('٣٥٦٠٠٧-٠٨٨١٦٧٣')).rows[0].id, 'barcode')
 })

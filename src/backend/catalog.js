@@ -33,7 +33,10 @@ export async function barcodeCatalog(bc) {
   return withTaxonomy(await rpc({ bc, lim: 1 }))
 }
 
-const normalizeQuery = query => query.replace(/[َ-ْـ]/g, '').replace(/[أإآ]/g, 'ا').trim().replace(/\s+/g, ' ')
+const normalizeQuery = query => String(query ?? '').normalize('NFKC').toLowerCase()
+  .replace(/[\u0610-\u061a\u064b-\u065f\u0670ـ]/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 const departmentTypes = {
   face: {
@@ -67,6 +70,7 @@ const typeGroups = {
   مقشر: ['exfoliant', 'body_exfoliant', 'hand_exfoliant', 'foot_exfoliant', 'lip_exfoliant', 'scalp_exfoliant'],
   سيروم: ['serum', 'hair_serum'],
   ماسك: ['mask', 'hair_mask', 'lip_mask'],
+  زيت: ['body_oil', 'hair_oil'],
 }
 
 const exactTypes = new Map(Object.values(departmentTypes).flatMap(Object.entries).map(([label, slug]) => [normalizeQuery(label), slug]))
@@ -76,7 +80,7 @@ export function catalogTypeLabels(section) {
   return Object.hasOwn(departmentTypes, section) ? Object.keys(departmentTypes[section]).slice(0, 8) : generalTypeLabels
 }
 
-const queryAliases = new Map([
+const typeAliases = new Map([
   ['واقي', 'واقي الشمس'], ['واقي شمس', 'واقي الشمس'], ['سكراب', 'مقشر'],
   ['منظف', 'غسول'], ['غسول الوجه', 'غسول وجه'], ['غسول للوجه', 'غسول وجه'],
   ['منظف الوجه', 'غسول وجه'], ['غسول الجسم', 'غسول جسم'], ['غسول للجسم', 'غسول جسم'],
@@ -84,8 +88,67 @@ const queryAliases = new Map([
   ['كريم اليدين', 'كريم يدين'], ['كريم يد', 'كريم يدين'], ['مرطب يدين', 'كريم يدين'],
   ['مرطب اليدين', 'كريم يدين'], ['ماسك الشعر', 'ماسك شعر'], ['سيروم الشعر', 'سيروم شعر'],
   ['مرطب الشفاه', 'مرطب شفاه'], ['بلسم شفاه', 'مرطب شفاه'], ['مزيل العرق', 'مزيل عرق'],
-  ['كليرز', 'Klairs'], ['كلارز', 'Klairs'], ['سيرافي', 'CeraVe'], ['سيرا في', 'CeraVe'],
+  ['cleanser', 'غسول'], ['cleansers', 'غسول'], ['cleansing gel', 'غسول'], ['face wash', 'غسول وجه'], ['facial wash', 'غسول وجه'],
+  ['face cleanser', 'غسول وجه'], ['facial cleanser', 'غسول وجه'], ['facial cleansing gel', 'غسول وجه'],
+  ['body wash', 'غسول جسم'], ['shower gel', 'غسول جسم'], ['hand wash', 'غسول يدين'], ['hand soap', 'غسول يدين'],
+  ['moisturizer', 'مرطب'], ['moisturiser', 'مرطب'], ['face moisturizer', 'مرطب وجه'], ['facial moisturizer', 'مرطب وجه'],
+  ['cream', 'كريم'], ['body cream', 'كريم جسم'], ['hand cream', 'كريم يدين'], ['foot cream', 'كريم قدمين'],
+  ['eye cream', 'كريم عين'], ['lip balm', 'مرطب شفاه'], ['lotion', 'لوشن'], ['body lotion', 'لوشن جسم'],
+  ['sunscreen', 'واقي الشمس'], ['sun screen', 'واقي الشمس'], ['sunblock', 'واقي الشمس'],
+  ['face sunscreen', 'واقي شمس للوجه'], ['body sunscreen', 'واقي شمس للجسم'],
+  ['shampoo', 'شامبو'], ['conditioner', 'بلسم'], ['hair conditioner', 'بلسم'],
+  ['serum', 'سيروم'], ['face serum', 'سيروم وجه'], ['facial serum', 'سيروم وجه'], ['hair serum', 'سيروم شعر'],
+  ['toner', 'تونر'], ['face toner', 'تونر وجه'], ['mask', 'ماسك'], ['face mask', 'ماسك وجه'], ['hair mask', 'ماسك شعر'],
+  ['exfoliant', 'مقشر'], ['scrub', 'مقشر'], ['face scrub', 'مقشر وجه'], ['body scrub', 'مقشر جسم'],
+  ['oil', 'زيت'], ['hair oil', 'زيت شعر'], ['body oil', 'زيت جسم'], ['deodorant', 'مزيل عرق'],
+  ['micellar water', 'ماء ميسيلار'], ['makeup remover', 'مزيل مكياج'], ['hair gel', 'جل شعر'],
+  ['hair spray', 'مثبت شعر'], ['heat protectant', 'واقي حرارة'],
 ])
+
+const brandNames = new Map([
+  ['CeraVe', ['سيرافي', 'سيرافى', 'سيرا في']], ['Klairs', ['كليرز', 'كلارز']],
+  ['La Roche-Posay', ['لاروش بوزيه', 'لا روش بوزيه', 'لاروش بوساي']], ['Bioderma', ['بيوديرما']],
+  ['Cetaphil', ['سيتافيل']], ['Neutrogena', ['نيتروجينا', 'نيوتروجينا']],
+  ['Nivea', ['نيفيا']], ['Garnier', ['غارنييه', 'جارنييه']], ['Dove', ['دوف']],
+  ['Vaseline', ['فازلين']], ['Eucerin', ['يوسيرين', 'اوسيرين']], ['Vichy', ['فيشي']],
+  ['The Ordinary', ['ذا اورديناري', 'ذا اوردينري', 'اورديناري']], ['COSRX', ['كوسركس', 'كوس ار اكس']],
+  ['Anua', ['انوا']], ['SKIN1004', ['سكن 1004', 'سكين 1004']],
+].flatMap(([brand, aliases]) => [brand, ...aliases].map(label => [normalizeQuery(label), brand])))
+
+const slugsFor = label => Object.hasOwn(typeGroups, label) ? typeGroups[label] : exactTypes.get(label) ? [exactTypes.get(label)] : null
+const searchableTypes = new Map([...new Set([...Object.keys(typeGroups), ...exactTypes.keys()])].map(label => [label, slugsFor(label)]))
+for (const [alias, label] of typeAliases) searchableTypes.set(normalizeQuery(alias), slugsFor(normalizeQuery(label)))
+
+const orderedPhrases = lookup => [...lookup.keys()].sort((a, b) => b.length - a.length)
+const typePhrases = orderedPhrases(searchableTypes)
+const brandPhrases = orderedPhrases(brandNames)
+const hasPhrase = (text, phrase) => ` ${text} `.includes(` ${phrase} `)
+const removePhrase = (text, phrase) => ` ${text} `.replace(` ${phrase} `, ' ').trim()
+
+const searchAdjectives = {
+  رغوي: ['foaming', 'foam'], رغوة: ['foaming', 'foam'], لطيف: ['gentle', 'mild'],
+  مرطب: ['moisturizing', 'moisturising', 'hydrating'], جاف: ['dry'], دهنية: ['oily'],
+  حساس: ['sensitive'], خفيف: ['light', 'lightweight'],
+}
+
+export function catalogQuery(query) {
+  const text = String(query ?? '').trim()
+  const normalized = normalizeQuery(text)
+  const exact = searchableTypes.get(normalized)
+  if (exact) return { slugs: exact, term: '' }
+  const explicitMultipleAreas = crossSectionUse.test(text)
+  const typePhrase = explicitMultipleAreas ? null : typePhrases.find(phrase => hasPhrase(normalized, phrase))
+  const remaining = typePhrase ? removePhrase(normalized, typePhrase) : normalized
+  const brandPhrase = brandPhrases.find(phrase => hasPhrase(remaining, phrase))
+  if (brandPhrase) return {
+    slugs: typePhrase ? searchableTypes.get(typePhrase) : null,
+    term: brandNames.get(brandPhrase),
+    brand: brandNames.get(brandPhrase),
+    remaining: removePhrase(remaining, brandPhrase).split(' ').filter(Boolean),
+  }
+  if (typePhrase) return { slugs: searchableTypes.get(typePhrase), term: remaining }
+  return { slugs: null, term: text }
+}
 
 const AR_EN = [
   [/غسول|منظف|منظّف/, 'cleanser'], [/مرطب|مرطّب/, 'moisturizer'], [/شامبو/, 'shampoo'], [/بلسم/, 'conditioner'],
@@ -96,12 +159,25 @@ const AR_EN = [
 export const enTerm = (q) => { const hit = AR_EN.find(([re]) => re.test(String(q || ''))); return hit ? hit[1] : null }
 
 const departments = ['face', 'hair', 'body']
-const typeFields = 'id,name,domain,category,barcode,ingredients_tags,source_url,verification_status,type:product_types!inner(slug,name_ar,domain,area_code),brand:brands(name),source:data_sources(name)'
+const catalogFields = 'id,name,domain,category,barcode,ingredients_tags,source_url,verification_status,brand:brands(name),source:data_sources(name)'
+
+function toCatalogRow(row) {
+  return {
+    ...row,
+    brand: row.brand?.name,
+    source: row.source?.name,
+    ingredients: row.ingredients_tags,
+    productType: row.type?.name_ar,
+    typeSlug: row.type?.slug,
+    typeDomain: row.type?.domain,
+    areaCode: row.type?.area_code,
+  }
+}
 
 async function withTaxonomy(rows, signal) {
   const ids = rows.map(row => row.id).filter(id => /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))
   if (!ids.length) return rows
-  const params = new URLSearchParams({ select: 'id,type:product_types(name_ar,domain,area_code)', id: `in.(${ids.join(',')})` })
+  const params = new URLSearchParams({ select: 'id,type:product_types(slug,name_ar,domain,area_code)', id: `in.(${ids.join(',')})` })
   try {
     const timeout = AbortSignal.timeout(4000)
     const response = await fetch(`${SUPABASE_URL}/rest/v1/products?${params}`, {
@@ -111,7 +187,7 @@ async function withTaxonomy(rows, signal) {
     const matches = new Map((await response.json()).map(row => [row.id, row.type]))
     return rows.map(row => {
       const type = matches.get(row.id)
-      return type ? { ...row, productType: type.name_ar, typeDomain: type.domain, areaCode: type.area_code } : row
+      return type ? { ...row, productType: type.name_ar, typeSlug: type.slug, typeDomain: type.domain, areaCode: type.area_code } : row
     })
   } catch (error) {
     if (signal?.aborted) throw error
@@ -124,7 +200,7 @@ export const ingTag = (k) => 'en:' + String(k).trim().toLowerCase().replace(/\s+
 
 async function browseCatalog({ section, slugs, limit, offset = 0, signal, ingredients = [] }) {
   const params = new URLSearchParams({
-    select: typeFields,
+    select: `${catalogFields},type:product_types!inner(slug,name_ar,domain,area_code)`,
     visibility: 'eq.published',
     // منتجات «multi» (12,507 منشورة) تخص أكثر من قسم، فتظهر في كل الأقسام
     // قسم محدد = منتجات القسم فقط (منتجات multi تُعرض «غير محدد» فتختفي بفلتر القسم)؛ «الكل» يشمل multi
@@ -142,44 +218,85 @@ async function browseCatalog({ section, slugs, limit, offset = 0, signal, ingred
   })
   if (!response.ok && response.status !== 206) throw new Error(`catalog ${response.status}`)
   // Content-Range: 0-29/299 → العدد الكلي المطابق في الكتالوج
-  const total = Number((response.headers.get('content-range') || '').split('/')[1]) || null
+  const reportedTotal = (response.headers.get('content-range') || '').split('/')[1]
+  const total = /^\d+$/.test(reportedTotal) ? Number(reportedTotal) : null
   const rows = await response.json()
   return {
     total,
-    rows: rows.map(row => ({
-      ...row,
-      brand: row.brand?.name,
-      source: row.source?.name,
-      ingredients: row.ingredients_tags,
-      productType: row.type.name_ar,
-      typeDomain: row.type.domain,
-      areaCode: row.type.area_code,
-    })),
+    rows: rows.map(toCatalogRow),
   }
 }
 
 export const PAGE = 30
 
+async function searchArabicNames(term, section, signal) {
+  const phrase = term.replace(/[^\p{L}\p{M}\p{N}\s]+/gu, ' ').trim()
+  const params = new URLSearchParams({
+    select: `${catalogFields},type:product_types(slug,name_ar,domain,area_code)`,
+    visibility: 'eq.published', name_ar: `ilike.*${phrase}*`, limit: '20', order: 'name.asc,id.asc',
+  })
+  if (departments.includes(section)) params.set('domain', `eq.${section}`)
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/products?${params}`, { headers: apiHeaders, signal })
+  if (!response.ok) throw new Error(`catalog ${response.status}`)
+  return (await response.json()).map(toCatalogRow)
+}
+
+function matchesCatalogType(row, slugs) {
+  if (row.typeSlug) return slugs.includes(row.typeSlug)
+  const sourceText = normalizeQuery(`${row.name || ''} ${row.category || ''}`)
+  return typePhrases.some(phrase => {
+    const types = searchableTypes.get(phrase)
+    return types?.every(type => slugs.includes(type)) && hasPhrase(sourceText, phrase)
+  })
+}
+
+function matchesBrand(row, brand, remaining) {
+  const name = normalizeQuery(row.name)
+  const registered = normalizeQuery(row.brand)
+  const label = `${registered} ${name}`
+  return hasPhrase(registered || name, normalizeQuery(brand)) && remaining.every(word => {
+    const translations = searchAdjectives[word.replace(/^ال/, '')] || []
+    return [word, ...translations].some(option => hasPhrase(label, option))
+  })
+}
+
+function barcodeFromQuery(query) {
+  const digits = String(query ?? '').replace(/[٠-٩۰-۹]/g, digit => {
+    const zero = digit >= '۰' ? '۰' : '٠'
+    return String(digit.charCodeAt(0) - zero.charCodeAt(0))
+  }).replace(/[\s-]/g, '')
+  return /^(?:\d{8}|\d{12,14})$/.test(digits) ? digits : null
+}
+
 // يرجع { rows, total, hasMore }. total معروف لتصفّح الأنواع (غسول، شامبو…)، وغير معروف للبحث بالاسم.
 export async function searchCatalog(query, { section, signal, offset = 0, ingredients = [] } = {}) {
-  const normalized = normalizeQuery(query)
-  const alias = queryAliases.get(normalized) ?? normalized
-  const exactType = exactTypes.get(alias)
-  const slugs = Object.hasOwn(typeGroups, alias) ? typeGroups[alias] : exactType ? [exactType] : null
-  const term = queryAliases.get(normalized) ?? query.trim()
-  if (term && !slugs) {
-    if (term.length < 2 || offset > 0) return { rows: [], total: null, hasMore: false }
-    const english = enTerm(term)
-    if (!english) {
-      const rows = await withTaxonomy(await rpc({ q: term, lim: 20 }, signal, section), signal)
-      return { rows, total: null, hasMore: false }
+  const barcode = barcodeFromQuery(query)
+  if (barcode && !offset) return { rows: await withTaxonomy(await rpc({ bc: barcode, lim: 1 }, signal), signal), total: null, hasMore: false }
+
+  const { slugs, term, brand, remaining } = catalogQuery(query)
+  if (term) {
+    if (normalizeQuery(term).length < 2 || offset > 0) return { rows: [], total: null, hasMore: false }
+    const lookups = [rpc({ q: term, lim: 20 }, signal, section)]
+    const original = String(query).trim()
+    const normalizedOriginal = normalizeQuery(original)
+    if (slugs && normalizeQuery(term) !== normalizedOriginal) {
+      lookups.push(rpc({ q: original, lim: 20 }, signal, section))
     }
-    const responses = await Promise.allSettled([
-      rpc({ q: term, lim: 20 }, signal, section), rpc({ q: english, lim: 20 }, signal, section),
-    ])
+    if (/\p{Script=Arabic}/u.test(term)) {
+      lookups.push(searchArabicNames(term, section, signal))
+      const english = !slugs && enTerm(term)
+      if (english) lookups.push(rpc({ q: english, lim: 20 }, signal, section))
+    }
+    const responses = await Promise.allSettled(lookups)
     if (responses.every(result => result.status === 'rejected')) throw responses[0].reason
-    const rows = [...new Map(responses.flatMap(result => result.status === 'fulfilled' ? result.value : []).map(row => [row.id, row])).values()]
-    return { rows: await withTaxonomy(rows, signal), total: null, hasMore: false }
+    const matches = new Map()
+    for (const result of responses) if (result.status === 'fulfilled') {
+      for (const row of result.value) matches.set(row.id, { ...matches.get(row.id), ...row, brand: row.brand || matches.get(row.id)?.brand })
+    }
+    const candidates = [...matches.values()].filter(row => !brand || matchesBrand(row, brand, remaining))
+    const rows = (await withTaxonomy(candidates, signal)).filter(row => !slugs ||
+      matchesCatalogType(row, slugs) || hasPhrase(normalizeQuery(row.name), normalizedOriginal))
+    return { rows, total: null, hasMore: false }
   }
   const { rows, total } = await browseCatalog({ section, slugs, limit: PAGE, offset, signal, ingredients })
   return { rows, total, hasMore: total != null ? offset + rows.length < total : rows.length === PAGE }
