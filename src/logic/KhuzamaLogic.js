@@ -1,4 +1,5 @@
 import { sendFeedback } from '../backend/feedback.js'
+import { catalogTypeLabels } from '../backend/catalog.js'
 /* eslint-disable */
 // GENERATED from the Claude Design file by port.mjs — do not edit by hand.
 import React from 'react'
@@ -14,7 +15,9 @@ const SKB_MORE=[['summary','#i-sparkle'],['zoom','#i-scan'],['prof','#i-face'],[
 const SEC={
 face:{label:'الوجه',icon:'#i-face',tint:'#E3DCF0',main:'#77629A',desc:'ترطيب، لمعان، واقي الشمس'},
 hair:{label:'الشعر',icon:'#i-hair',tint:'#E4D8DF',main:'#3F2B4E',desc:'فروة الرأس، الملمس، الحرارة'},
-body:{label:'الجسم',icon:'#i-body',tint:'#E0E1D2',main:'#6E724F',desc:'جفاف، تهيّج، ما بعد إزالة الشعر'}
+body:{label:'الجسم',icon:'#i-body',tint:'#E0E1D2',main:'#6E724F',desc:'جفاف، تهيّج، ما بعد إزالة الشعر'},
+multi:{label:'متعدد الاستخدام',icon:'#i-product',tint:'#F0EEF3',main:'#675674'},
+unspecified:{label:'القسم غير محدد',icon:'#i-product',tint:'#F0EEF3',main:'#675674'}
 };
 const ORDER=['face','hair','body']; const QIC={f1:'#i-drop',f2:'#i-petals',f2a:'#i-clock',f3:'#i-star',f4:'#i-sun',f5:'#i-jar',f5a:'#i-plus',f6:'#i-wait'}; const STIC=[[/واقي|شمس/,'#i-sun'],[/غسول|تنظيف|شامبو|صابون|غسل/,'#i-wash'],[/تقشير|مقشر|حمض/,'#i-flask'],[/سيروم|مصل|فيتامين|نياسيناميد/,'#i-serum'],[/قناع/,'#i-mask'],[/شفاه|شفتين/,'#i-lip'],[/زيت|قطرة/,'#i-drop'],[/مشط|فرشاة/,'#i-comb'],[/رائحة|عطر/,'#i-scent'],[/مرطّب|ترطيب|كريم|لوشن|زبدة|بلسم/,'#i-jar']]; const stepIc=(txt,sec)=>{const h=STIC.find(([re])=>re.test(txt||''));return h?h[1]:SEC[sec].icon;};
 const U=['u','ما أدري'];
@@ -172,7 +175,7 @@ const validBc=(v)=>/^\d{8}$|^\d{13}$/.test(String(v||''));
 const ACTS={aha:'AHA',bha:'BHA',ret:'ريتينول',phys:'تقشير حبيبي'};
 const TYL={'واقي':'واقي شمس','مقشر':'مقشّر','جديد':'غسول'};
 const STEPM={'غسول':'غسول لطيف','واقي':'واقي شمس في النهار','بلسم':'بلسم على الأطراف'};
-const KWIC={'غسول':'#i-wash','شامبو':'#i-wash','كريم':'#i-jar','مقشر':'#i-jar','بلسم':'#i-pump','لوشن':'#i-pump','واقي':'#i-sun','تونر':'#i-drop','سيروم':'#i-serum','ماسك':'#i-mask'}; const kwIc=(k)=>KWIC[k]||'#i-product'; const TYPEQ=['غسول','كريم','واقي الشمس','شامبو','بلسم','لوشن','تونر','مقشر','سيروم','ماسك'];
+const KWIC={'غسول':'#i-wash','شامبو':'#i-wash','كريم':'#i-jar','مقشر':'#i-jar','بلسم':'#i-pump','لوشن':'#i-pump','واقي':'#i-sun','تونر':'#i-drop','سيروم':'#i-serum','ماسك':'#i-mask'}; const kwIc=(k)=>KWIC[k]||'#i-product';
 const nTxt=(n,one,two,few,many)=>n===1?one:n===2?two:n>=3&&n<=10?n+' '+few:n+' '+many;
 /* KHZ-UX-21 تنبيه التعارض عند الإضافة — قاعدتان فقط، مسار الوجه. الصياغات مؤقتة حتى مراجعة المختص */
 const CXK={ret:['retinol','retinal','retinaldehyde','retinyl','adapalene','tretinoin','tazarotene','trifarotene'],bpo:['benzoyl peroxide'],exf:['glycolic acid','lactic acid','mandelic acid','salicylic acid']};
@@ -273,10 +276,10 @@ const skCnt=(seed,li,zi)=>Math.max(0,Math.min(9,((SKBASE[li]||[])[zi]||0)+((seed
 // منتجات الكتالوج الحي (Supabase): تُسجَّل هنا لتعمل معها الشاشات نفسها.
 export function registerCatalogProduct(rec) {
   if (!rec?.p) return;
-  const product = rec.p;
+  const product = rec.p.catalogDomain ? rec.p : { ...rec.p, s: 'unspecified' };
   const index = PRODUCTS.findIndex(item => item.id === product.id);
   if (index === -1) PRODUCTS.push(product);
-  else PRODUCTS[index] = { ...PRODUCTS[index], ...product, b: product.b || PRODUCTS[index].b, typeLabel: product.typeLabel || PRODUCTS[index].typeLabel };
+  else PRODUCTS[index] = { ...PRODUCTS[index], ...product, b: product.b || PRODUCTS[index].b, typeLabel: product.typeLabel || PRODUCTS[index].typeLabel, areaLabel: product.areaLabel || PRODUCTS[index].areaLabel };
   if (rec.ings?.length) ING[product.id] = rec.ings;
   PSRC[product.id] = product.srcName === 'Open Beauty Facts' ? 'obf' : 'cat';
   if (rec.barcode && !BCD[rec.barcode]) BCD[rec.barcode] = { p: product.id };
@@ -860,6 +863,7 @@ exPrint:()=>{try{window.print();}catch(e){}},
 
 toggleR(item,skip,okBad,okCk){
 const c=this.cur();const has=c.routine.some(r=>r.key===item.key);
+if(!has&&item.kind==='product'&&!ORDER.includes(item.sec)){this.toast('اختاري منتجًا محدد القسم لإضافته إلى الروتين');return;}
 if(has){const next=c.routine.filter(r=>r.key!==item.key);const oph=c.ph||{};this.setState({routine:next,ph:phGone(oph,c.routine.find(r=>r.key===item.key)||item,c.today)});this.toast(item.kind==='product'?'أُزيل من روتيني. يبقى في منتجاتي':'أُزيل من روتيني',()=>{this.setState({routine:[...next,item],ph:oph,toast:null});});}
 else{const lr=item.kind==='product'?c.lib.find(l=>l.key===item.key):null;if(!okBad&&lr&&lr.st==='bad'){this.setState({lbc:item});return;}let cxMsg=null;if(!okCk&&item.kind==='product'&&item.key.startsWith('p:')){const cx=cxOf(c,item);if(cx){if(cx.st==='conf'){try{this._cxRet=document.activeElement;}catch(e){}this.setState({cx:{item,groups:cx.groups},cfm:null,ck:null});return;}cxMsg=cx.st==='nodata'?'أُضيف إلى روتيني. لا نملك مكوّنات هذا المنتج لفحص التعارض':(cx.nAll?'أُضيف إلى روتيني. ما لقينا تعارضًا ضمن المكوّنات المسجّلة':null);skip=true;okCk=true;this.setState({cxn:{key:item.key,st:cx.st,msg:cx.st==='nodata'?'لا نملك مكوّنات هذا المنتج لفحص التعارض.':(cx.nAll?'ما لقينا تعارضًا ضمن المكوّنات المسجّلة. الفحص محدود بما هو مسجّل'+(cx.nChk<cx.nAll?'، و'+nTxt(cx.nAll-cx.nChk,'منتج واحد','منتجين','منتجات','منتجًا')+' في روتينك بلا مكوّنات':'')+'.':'ما في منتجات وجه أخرى في روتينك نفحص التعارض معها.')}});}}
 const pid=item.kind==='product'?item.key.slice(2):null,px=pid&&PX[pid];if(!skip&&px&&px.act.some(a=>a==='aha'||a==='bha'||a==='phys')){this.setState({cfm:item});return;}if(!skip&&!okCk&&item.kind==='product'){const b0=this.check(c).alerts.map(x=>x.id);const nw=this.check({...c,routine:[...c.routine,item]}).alerts.filter(x=>!b0.includes(x.id)&&x.cat!=='معلومات');if(nw.length){this.setState({ck:{item,pre:false}});return;}}const lib=item.kind==='product'?(c.lib.some(l=>l.key===item.key)?c.lib.map(l=>l.key===item.key&&l.st&&l.st!=='have'?{...l,st:'have'}:l):[...c.lib,libRec(item)]):c.lib;const prevR=c.routine,prevL=c.lib,prevPh=c.ph;this.setState({routine:[...c.routine,item],lib,ph:phAdd(c.ph||{},item,c.today),cfm:null,ck:null});this.toast(cxMsg||'أُضيف إلى روتيني',()=>{this.setState({routine:prevR,lib:prevL,ph:prevPh,toast:null});this.toast('تراجعنا عن الإضافة');});}
@@ -1126,7 +1130,7 @@ const foundAll=PRODUCTS.flatMap(p=>{
 });
 const found=foundAll.filter(x=>(c.pf==='all'||x.p.s===c.pf)&&(!c.fc||x.p.c==='full')&&ifPass(x.p)).sort((x,y)=>(x.m==='prob'?1:0)-(y.m==='prob'?1:0));
 const ifEx=ifSel.length?foundAll.filter(x=>(c.pf==='all'||x.p.s===c.pf)&&(!c.fc||x.p.c==='full')&&!(ING[x.p.id]&&ING[x.p.id].length)).length:0;
-const pickProduct=(p)=>{const pk=c.pick;if(!pk)return;const it=c.routine.find(r=>r.key===pk.key);set({routine:c.routine.map(r=>r.key===pk.key?{...r,prod:p.id}:r),pick:null,screen:'routine',rtab:it?it.sec:c.rtab});top();this.toast('ربطنا المنتج بالخطوة');};
+const pickProduct=(p)=>{const pk=c.pick;if(!pk)return;if(!ORDER.includes(p.s)){this.toast('اختاري منتجًا محدد القسم لربطه بالخطوة');return;}const it=c.routine.find(r=>r.key===pk.key);set({routine:c.routine.map(r=>r.key===pk.key?{...r,prod:p.id}:r),pick:null,screen:'routine',rtab:it?it.sec:c.rtab});top();this.toast('ربطنا المنتج بالخطوة');};
 const prodView=(p,m)=>{const x0=PX[p.id],pk=c.pick,chosen=!!pk&&c.routine.some(r=>r.key===pk.key&&r.prod===p.id),cm=COMP[p.c],added=pk?chosen:inR('p:'+p.id);const rv=rateOf(p);return {rtOk:rv.ok,rtL:rv.ok?rv.lbl:'بلا تقييم',rtFg:rv.ok?rv.fg:'#675674',rtBg:rv.ok?rv.bg:'#F0EEF3',n:p.n,b:p.b?p.b+' (كما وردت في السجل)':'العلامة التجارية غير مسجّلة',sl:SEC[p.s].label,ty:p.typeLabel||TYL[p.kw]||p.kw,tpl:!!p.tpl,hasAct:!!(x0&&x0.act.length),actL:x0?'يُفحص: '+x0.act.map(a=>ACTS[a]).join('، '):'',ml:m==='browse'?'':m==='exact'?'مطابق لبحثك':'نتيجة محتملة',mcol:m==='exact'?'#3F2B4E':'#675674',mbg:m==='exact'?'#E3DCF0':'transparent',mbd:m==='exact'?'1px solid #E3DCF0':'1px dashed #77629A',cl:cm.l,cbg:cm.bg,cicon:cm.icon,added,aicon:added?'#i-check':'#i-plus',addLabel:pk?(chosen?'مختار للخطوة':'اختاري للخطوة'):(added?'أُضيف':'أضيفي إلى روتيني'),aria:'تفاصيل ومصدر: '+p.n,
 open:()=>{set({screen:'product',pid:p.id,pfrom:null,...(c.hp?{}:{hv:[p.id,...(c.hv||[]).filter(x=>x!==p.id)].slice(0,20)})});top();},toggle:pk?()=>pickProduct(p):()=>this.toggleR({key:'p:'+p.id,kind:'product',title:p.n,sec:p.s})};};
 const presults=found.map(x=>prodView(x.p,x.m));
@@ -1173,7 +1177,7 @@ odOn,odVal:odV,odHas:!!odV,odMax:T0,odSet:(e)=>setOd(e&&e.target?e.target.value:
 odText:!odV?'':odDays<0?'هذا التاريخ بعد اليوم. راجعيه.':odDays===0?'فتحته اليوم':'فتحته منذ '+nTxt(odDays,'يوم واحد','يومين','أيام','يومًا'),
 odPao:paoV?'المدة بعد الفتح على العبوة: '+paoV:'المدة بعد الفتح: لا نستطيع التحقق. راجعي العبوة.',
 imgIcon:kwIc(pp.kw),imgSec:pp.s,imgT:'',imgAria:pp.id==='p0'?'مكان صورة المنتج: قالب':'مكان صورة المنتج: ما فيه صورة في السجل',
-tags:[{l:TYL[pp.kw]||pp.kw,hasV:false,v:'',bg:'#E3DCF0',bd:'1px solid #E3DCF0',fw:600},{l:SEC[pp.s].label,hasV:false,v:'',bg:({face:'#F0EEF3',hair:'#F6F0F3',body:'#F2F3EB'})[pp.s]||'#F0EEF3',bd:'1px solid '+(({face:'#F0EEF3',hair:'#F6F0F3',body:'#F2F3EB'})[pp.s]||'#F0EEF3'),fw:500},...(x1&&x1.act.length?[{l:'يُفحص: '+x1.act.map(a=>ACTS[a]).join('، '),hasV:false,v:'',bg:'#FFFFFF',bd:'1px solid #E2DAEA',fw:500}]:[]),{l:'الحجم الصافي:',hasV:true,v:(x1&&x1.net)||noInfo,bg:'#FFFFFF',bd:(x1&&x1.net)?'1px solid #E2DAEA':'1px dashed #77629A',fw:500}],
+tags:[{l:pp.typeLabel||TYL[pp.kw]||pp.kw,hasV:false,v:'',bg:'#E3DCF0',bd:'1px solid #E3DCF0',fw:600},{l:SEC[pp.s].label,hasV:false,v:'',bg:({face:'#F0EEF3',hair:'#F6F0F3',body:'#F2F3EB'})[pp.s]||'#F0EEF3',bd:'1px solid '+(({face:'#F0EEF3',hair:'#F6F0F3',body:'#F2F3EB'})[pp.s]||'#F0EEF3'),fw:500},...(pp.areaLabel?[{l:pp.areaLabel,hasV:false,v:'',bg:'#F0EEF3',bd:'1px solid #F0EEF3',fw:500}]:[]),...(x1&&x1.act.length?[{l:'يُفحص: '+x1.act.map(a=>ACTS[a]).join('، '),hasV:false,v:'',bg:'#FFFFFF',bd:'1px solid #E2DAEA',fw:500}]:[]),{l:'الحجم الصافي:',hasV:true,v:(x1&&x1.net)||noInfo,bg:'#FFFFFF',bd:(x1&&x1.net)?'1px solid #E2DAEA':'1px dashed #77629A',fw:500}],
 useRows:[{k:'متى يُستخدم',v:(x1&&x1.when)||noInfo},{k:'عدد المرات',v:(x1&&x1.freq)||noInfo},{k:'الكمية',v:(x1&&x1.amt)||noInfo},{k:'بعد الاستخدام',v:x1?x1.use:noInfo},{k:'التخزين',v:(x1&&x1.store)||noInfo},{k:'المدة بعد الفتح',v:(x1&&x1.pao)||noInfo},{k:'تعليمات العبوة',v:x1?x1.lab:noInfo}],
 hasHow:!!(x1&&x1.how&&x1.how.length),noHow:!(x1&&x1.how&&x1.how.length),howRows:((x1&&x1.how)||[]).map((t,n)=>({n:n+1,t})),howNoT:noInfo,useMissT:(()=>{const n=useDocN(pp);return n?'تعليمات الاستخدام والتحذيرات: موثّق منها '+n+' من 9 فقط':'تعليمات الاستخدام والتحذيرات: غير موثّقة في السجل';})(),warnV:(x1&&x1.warn)||noInfo,
 hasIng:ingRows.length>0,noIng:ingRows.length===0,noIngT:pp.c==='min'?'ما فيه قائمة مكوّنات في السجل':'قائمة المكوّنات ناقصة في السجل',
@@ -1187,7 +1191,7 @@ covHasUnk:covHid.length>0,covUnkT:covHid.slice(0,3).map(r=>r.n).join('، ')+(cov
 covDet:()=>{set({pdd:true});if(typeof document!=='undefined')setTimeout(()=>{const e=document.getElementById('pd-details');if(e&&e.scrollIntoView)e.scrollIntoView({block:'center'});},80);},rpOpen:()=>set({rpo:true,rpk:null,rps:'idle',rpt:''}),
 why:pmatch==='exact'?'ظهر هذا السجل عشان اسمه يطابق بحثك. بياناته كما وردت من مصدر السجل، ولم نراجعها بأنفسنا.':'ظهر هذا السجل لأنه قريب من بحثك فقط، وقد لا يكون ما تقصدينه. بياناته كما وردت من مصدر السجل، ولم نراجعها بأنفسنا.'};
 /* ===== feature expansion: F01-F10 ===== */
-const tyOf=(p)=>TYL[p.kw]||p.kw;
+const tyOf=(p)=>p.typeLabel||TYL[p.kw]||p.kw;
 const compRows=(p)=>{const n=useDocN(p),ing=p.c==='full'&&!!(ING[p.id]&&ING[p.id].length);return [['اسم المنتج ونوعه',true,'متوفر'],['قائمة المكوّنات',ing,ing?'متوفر':'غير متوفر في السجل'],['تعليمات الاستخدام والتحذيرات',n===9,n===9?'متوفر':n?'جزئي: '+n+' من 9':'غير متوفر في السجل']].map(([l,ok,tx])=>({l,ok,ic:ok?'#i-check':'#i-info',tx}));};
 const SCMIN=2;const scoreFor=(p)=>{const nm=ING[p.id];if(p.id==='p0'||p.c!=='full'||!nm||!nm.length)return {ok:false,why:p.c==='min'?'ما فيه قائمة مكوّنات لهذا المنتج في السجل.':'قائمة مكوّنات هذا المنتج ناقصة في السجل.'};
 const cvK=nm.filter(n=>INGDB[idn(n)]).length;if(cvK/nm.length<COVMIN)return {ok:false,low:true,why:'نعرف القليل من مكوّنات هذا المنتج ('+cvK+' من '+nm.length+')، فلا نعرض مؤشرًا له. بعضها يظهر في القائمة كما وردت.'};
@@ -1281,7 +1285,7 @@ const scP=c.sc?PRODUCTS.find(x=>x.id===c.sc):null;const scV=scP?scoreFor(scP):nu
 const scPp=scoreFor(pp);
 const rtP=rateOf(pp);const aa=c.answers||{};const sens=['s','o'].includes(aa.f2)||(Array.isArray(aa.f3)&&aa.f3.includes('c'));const rtMe=rtP.ok&&sens&&rtP.hasFr?'ذكرتِ إن بشرتك تتحسس أحيانًا، وهذا المنتج فيه عطر.':'';Object.assign(pd,{ rtNoWhy:pp.unv?'هذا السجل من قاعدة مفتوحة وما راجعناه بعد، فما نقيّمه.':'ما عندنا قائمة مكوّناته، ونقيّم المنتج من مكوّناته فقط.', rtOk:rtP.ok,rtNo:!rtP.ok,rtScore:'',rtPct:0,rtFg:rtP.fg||'#B9AEC6',rtBand:rtP.band||'',rtData:rtP.data||'',rtAria:rtP.ok?rtP.band:'',rtMe,rtMeOn:!!rtMe,rtPro:(rtP.pros||[]).map(x=>({t:x})),rtHasPro:!!(rtP.pros||[]).length,rtCon:(rtP.cons||[]).map(x=>({n:x.n,d:x.d,lv:x.lv===2?'انتباه أعلى':'انتباه خفيف',fg:x.lv===2?'#963E55':'#8A5A12',bg:x.lv===2?'#F2DCE2':'#F3E3CF'})),rtHasCon:!!(rtP.cons||[]).length,rtAct:(rtP.acts||[]).map(x=>({n:x[0],d:x[1]})),rtHasAct:!!(rtP.acts||[]).length, scShow:FIT,scHas:scPp.ok,scBig:scPp.ok?scPp.total+'/20':'—',scSub:scPp.ok?'مؤشر شخصي يتغيّر مع روتينك وقائمتك':scPp.noin?'يظهر بعد أن تُدخلي اثنين من: روتينك، ما تتجنّبينه، تجربتك':scPp.low?'نعرف القليل من مكوّناته، فلا نعرض مؤشرًا':'لا تتوفر بيانات كافية للتقييم',scOpen:()=>set({sc:pp.id}),
 avHit:ppHits.length>0,avHitT:ppHits.map(h=>h.av.l+' ('+h.names.join('، ')+')').join('، '),avOpen:go('avoid',{avb:'product'}),
-toAlts:go('alts',{alb:'product',alf:'all',als:'ok',cmp:null,asrc:pp.id}),toCk:()=>set({ck:{item:{key:'p:'+pp.id,kind:'product',title:pp.n,sec:pp.s},pre:true}}),
+toAlts:go('alts',{alb:'product',alf:'all',als:'ok',cmp:null,asrc:pp.id}),toCk:()=>{if(!ORDER.includes(pp.s)){this.toast('اختاري منتجًا محدد القسم لفحص إضافته إلى الروتين');return;}set({ck:{item:{key:'p:'+pp.id,kind:'product',title:pp.n,sec:pp.s},pre:true}});},
 ntOn:!!lrecP,ntVal:(lrecP&&lrecP.note)||'',ntSet:(e)=>set({lib:c.lib.map(l=>l.key==='p:'+pp.id?{...l,note:(e&&e.target?e.target.value:'').slice(0,200)||undefined}:l)})});
 
 const swvB=(on)=>({track:on?'#3F2B4E':'#948AA3',knob:on?'flex-end':'flex-start'});
@@ -1440,7 +1444,7 @@ ldBoth:()=>{if(!ldRec)return;const pl=c.lib,pr=c.routine,oph=c.ph||{},k=ldRec.ke
 ldPlain:()=>{if(!ldRec)return;const pl=c.lib,k=ldRec.key;set({lib:pl.filter(l=>l.key!==k),ld:null});this.toast('أُزيل من منتجاتي',()=>{this.setState({lib:pl,toast:null});});},
 rtEmpty:rtItems.length===0,rtHas:rtItems.length>0,
 q:c.q,qs:t,onQ:(e)=>set({q:e&&e.target?e.target.value:'',qerr:false}),qerr:c.qerr,doSearch,pfChips,
-sugg:TYPEQ.map(w=>({t:w,pick:()=>runQ(w)})),rcList:(c.rc||[]).slice(0,5).map(w=>({t:w,pick:()=>runQ(w)})),rcHas:(c.rc||[]).length>0,rcClear:()=>set({rc:[]}),
+sugg:catalogTypeLabels(c.pf).map(w=>({t:w,pick:()=>runQ(w)})),rcList:(c.rc||[]).slice(0,5).map(w=>({t:w,pick:()=>runQ(w)})),rcHas:(c.rc||[]).length>0,rcClear:()=>set({rc:[]}),
 psManual:c.ss!=='loading',psIdle:!t,psLoad:c.ss==='loading',psOff:c.ss==='error'&&c.off,psErr:(c.ss==='error'&&!c.off)||(c.ss==='fallback'&&!presults.length),psSoft:c.ss==='fallback'&&presults.length>0,psNone:c.ss==='done'&&presults.length===0&&foundAll.length===0,psFilt:c.ss==='done'&&presults.length===0&&foundAll.length>0,psRes:(c.ss==='done'||c.ss==='fallback')&&presults.length>0,catMore:(c.ss==='done')&&presults.length>0&&!!(this.state||{}).catMore,catBusyMore:!!(this.state||{}).catBusyMore,loadMore:()=>{this.kzMore&&this.kzMore();},catCount:(()=>{const S=this.state||{};const n=(S.catIds||[]).length,T=S.catTotal;if(c.ss!=='done'||!n)return '';return T&&T>n?('عرضنا '+n+' من '+T.toLocaleString('en-US')+' منتج في الكتالوج'):(T?('كل النتائج: '+T.toLocaleString('en-US')+' منتج'):'');})(),retrySearch:()=>set(searchState(t)),
 pcount:presults.length,ptxt:nTxt(presults.length,'نتيجة واحدة','نتيجتان','نتائج','نتيجة'),allTxt:nTxt(foundAll.length,'نتيجة واحدة','نتيجتان','نتائج','نتيجة'),fcOn:!!c.fc,fcBg:c.fc?'#E3DCF0':'#FFFFFF',fcBd:c.fc?'1px solid #77629A':'1px solid #E2DAEA',fcToggle:()=>set({fc:!c.fc}),fcReset:()=>set({pf:'all',fc:false,ifk:[]}),presults,clearSearch:()=>set({...searchState(''),q:''}),
 pd,prodBack:go(c.pfrom||'products'),
