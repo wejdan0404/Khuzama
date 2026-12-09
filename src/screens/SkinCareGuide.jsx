@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { CARE_SOURCES, SKIN_GOALS, getSkinCareChoices } from '../logic/skinCareChoices.js'
+import { CARE_SOURCES, SKIN_GOALS, GOAL_NAMES, getSkinCareChoices, getIngredientOptions, isStudiedGoal } from '../logic/skinCareChoices.js'
 import './skinCareGuide.css'
 
 // مسار «اختاري مسار عنايتك»: خُزامى يتولّى قرارات السلامة، والمستخدمة تختار حسب تفضيلها.
@@ -31,8 +31,9 @@ const WHY = {
   symptom: 'لو فيه شي يحتاج مختص، نقول لك بوضوح بدل ما نقترح منتجات.',
   treatment: 'العلاج الموصوف له الأولوية، وما نبي نقترح شي يتعارض معه.',
   preference: 'عشان نرتّب الخيارات حسب اللي يريحك أنتِ.',
+  pregnant: 'بعض المكوّنات ما تُستخدم في الحمل أو الرضاعة إلا بعد سؤال الطبيب، فنستبعدها من المقارنة.',
 }
-const OPT_ICON = { review: 'M4 4h12v12H4zM7 8h6M7 11h4', basics: 'M10 3v14M3 10h14', track: 'M3 14l4-4 3 3 7-7' }
+const OPT_ICON = { targeted: 'M8 3h4M9 3v5l-4 8a1 1 0 0 0 1 1.5h8a1 1 0 0 0 1-1.5l-4-8V3M6.5 13h7', review: 'M4 4h12v12H4zM7 8h6M7 11h4', basics: 'M10 3v14M3 10h14', track: 'M3 14l4-4 3 3 7-7' }
 
 const Shape = ({ id, size = 14 }) => {
   const g = GOAL_LOOK[id] || GOAL_LOOK.general
@@ -58,17 +59,20 @@ function Seg({ title, why, name, value, onChange }) {
   )
 }
 
-export function SkinCareGuide({ initialGoal, hasRoutine, hasTreatment, onBack, onRoutine, onNote, preferences }) {
+export function SkinCareGuide({ initialGoal, alsoGoals = [], hasRoutine, hasTreatment, onBack, onRoutine, onNote, preferences }) {
   const [stage, setStage] = useState('goal')
   const [goalId, setGoal] = useState(initialGoal || '')
   const [symptom, setSymptom] = useState('')
   const [treatment, setTreatment] = useState(hasTreatment ? 'yes' : '')
   const [preference, setPreference] = useState('')
+  const [pregnant, setPregnant] = useState('')
   const [choice, setChoice] = useState(null)
   const [auto, setAuto] = useState(false)
   const title = useRef(null)
   const goal = SKIN_GOALS.find((item) => item.id === goalId)
-  const decision = getSkinCareChoices({ symptom, treatment: hasTreatment ? 'yes' : treatment, preference, hasRoutine })
+  const decision = getSkinCareChoices({ symptom, treatment: hasTreatment ? 'yes' : treatment, preference, hasRoutine, goal: goalId })
+  const askPreg = symptom === 'no' && isStudiedGoal(goalId)
+  const ing = getIngredientOptions({ goal: goalId, alsoGoals, pregnant })
   const selected = decision.options.find((option) => option.id === choice)
   const si = STAGES.indexOf(stage)
   const goalLabel = goal ? goal.label : 'العناية العامة'
@@ -81,7 +85,7 @@ export function SkinCareGuide({ initialGoal, hasRoutine, hasTreatment, onBack, o
   const back = () => (stage === 'goal' ? onBack() : setStage(STAGES[si - 1]))
   const pick = (id, byKhuzama) => { setChoice(id); setAuto(!!byKhuzama); setStage('plan') }
   const needPref = symptom === 'no' && !hasTreatment && treatment === 'no'
-  const qReady = !!symptom && (symptom === 'yes' || hasTreatment || !!treatment) && (!needPref || !!preference)
+  const qReady = !!symptom && (symptom === 'yes' || hasTreatment || !!treatment) && (!needPref || !!preference) && (!askPreg || !!pregnant)
   const ordered = decision.suggested ? [...decision.options].sort((a, b) => (b.id === decision.suggested) - (a.id === decision.suggested)) : decision.options
 
   return (
@@ -134,6 +138,7 @@ export function SkinCareGuide({ initialGoal, hasRoutine, hasTreatment, onBack, o
               <small className="scg-why">ليش نسأل؟ {WHY.preference}</small>
             </fieldset>
           )}
+          {askPreg && <Seg title="هل أنتِ حامل أو مرضعة؟" why={WHY.pregnant} name="skin-preg" value={pregnant} onChange={setPregnant} />}
         </>}
 
         {stage === 'options' && <>
@@ -193,12 +198,33 @@ export function SkinCareGuide({ initialGoal, hasRoutine, hasTreatment, onBack, o
             </div>
           </section>
           <ol className="scg-steps">
-            {(choice === 'track' ? ['دوّني وش لاحظتِ ومتى بدأ.', 'سجّلي أي تغيير صار في روتينك.', 'ارجعي لملاحظاتك بعد أسبوعين وشوفي إذا تبين تغيّرين هدفك.']
+            {choice !== 'targeted' && (choice === 'track' ? ['دوّني وش لاحظتِ ومتى بدأ.', 'سجّلي أي تغيير صار في روتينك.', 'ارجعي لملاحظاتك بعد أسبوعين وشوفي إذا تبين تغيّرين هدفك.']
               : choice === 'review' ? [goal?.step || 'قارني اللي تستخدمينه حاليًا بالخطوات الأساسية.', 'افتحي فحص روتينك وراجعي التنبيهات والمكوّنات الناقصة.', 'خلّي اللي يناسبك من روتينك، وراجعي الناقص قبل أي شراء.']
                 : ['ابدئي بتنظيف لطيف صباحًا ومساءً.', 'رطّبي بعد التنظيف، واستخدمي واقي شمس كل صباح.', goal?.step || 'دوّني كيف تحسين مع الروتين، وراجعيه إذا تغيّرت احتياجاتك.']
             ).map((t, i) => <li key={i}><span className="scg-n" aria-hidden="true">{i + 1}</span><span>{t}</span></li>)}
           </ol>
-          {choice !== 'track' && <a className="scg-src" href={CARE_SOURCES[goal?.source || 'basics']} target="_blank" rel="noreferrer">المصدر: الأكاديمية الأمريكية للأمراض الجلدية (AAD)</a>}
+          {choice === 'targeted' && <>
+            {ing.multi && (
+              <div className="scg-multi">
+                <span className="scg-goal-ic" aria-hidden="true"><Shape id="general" size={14} /></span>
+                <p>مكوّن <b>{ing.multi.name}</b> يخدم أكثر من هدف عندك: {[goalId, ...ing.multi.also].map((g) => GOAL_NAMES[g]).join(' و')}. خطوة وحدة بدل خطوتين.</p>
+              </div>
+            )}
+            <h2 className="h">قارني المكوّنات المدروسة: {GOAL_NAMES[goalId]}</h2>
+            <div className="scg-ings">
+              {ing.shown.map((x) => (
+                <section key={x.id} className="scg-ing" aria-label={x.name}>
+                  <h3>{x.name}</h3>
+                  <div className="scg-ing-g"><span>مدروس لـ</span>{x.goals.map((g) => <i key={g} className={g === goalId ? 'me' : x.also.includes(g) ? 'also' : ''}>{GOAL_NAMES[g]}</i>)}</div>
+                  <p><b>انتبهي:</b> {x.care}</p>
+                </section>
+              ))}
+            </div>
+            {ing.held.length > 0 && <p className="scg-note">استبعدنا {ing.held.map((x) => x.name).join(' و')} من المقارنة لأنك ذكرتي حمل أو رضاعة (أو مو متأكدة). اسألي طبيبك قبل استخدامها.</p>}
+            <p className="scg-note">هذي مقارنة، مو وصفة: ما يعني إن مكوّن أفضل للكل. القائمة من إجماع 62 طبيب جلدية (JAAD 2025)، والإجماع رأي خبراء وقوة الدليل تختلف من مكوّن لآخر. قبل ما تضيفين أي منتج، نفحص تعارضه مع روتينك.</p>
+            <a className="scg-src" href={CARE_SOURCES.delphi} target="_blank" rel="noreferrer">المصدر: Alvarez وآخرون، دراسة إجماع Delphi، JAAD 2025</a>
+          </>}
+          {choice !== 'track' && choice !== 'targeted' && <a className="scg-src" href={CARE_SOURCES[goal?.source || 'basics']} target="_blank" rel="noreferrer">المصدر: الأكاديمية الأمريكية للأمراض الجلدية (AAD)</a>}
           <p className="scg-note">جربي خطوتك أسبوعين على الأقل قبل الحكم عليها، لأن تغيّرات البشرة تاخذ وقت.</p>
         </>}
       </div>
@@ -210,7 +236,7 @@ export function SkinCareGuide({ initialGoal, hasRoutine, hasTreatment, onBack, o
           ? <button type="button" className="btn bp press" onClick={() => pick(decision.suggested, true)}>اختاري لي يا خُزامى</button>
           : <><button type="button" className="btn bp press" onClick={onNote}>دوّني ملاحظتك</button><button type="button" className="btn bs press" onClick={() => setStage('questions')}>ارجعي للأسئلة</button></>)}
         {stage === 'plan' && <>
-          {choice === 'review'
+          {choice === 'review' || choice === 'targeted'
             ? <><button type="button" className="btn bp press" onClick={onRoutine}>افتحي فحص روتيني</button><button type="button" className="btn bs press" onClick={onNote}>ابدئي ملاحظة متابعة</button></>
             : <button type="button" className="btn bp press" onClick={onNote}>ابدئي ملاحظة متابعة</button>}
           <button type="button" className="bt press" onClick={() => setStage('options')}>غيّري اختيارك</button>
