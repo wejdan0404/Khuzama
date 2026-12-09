@@ -443,3 +443,6 @@ html{scroll-padding-top:132px;scroll-padding-bottom:176px}
 @keyframes srpup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:360px){.kz .srp-bar{grid-template-columns:70px minmax(0,1fr) 78px;gap:6px;font-size:14px}.kz .srp-bar-v{font-size:12px}.kz .srp-two{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.kz .srp-ov,.kz .srp-mesh,.kz .srp-sheet,.kz .srp-scrim{animation:none}.kz .srp-bar-t i{transition:none}}
+.kz .srp-guide{display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,#F3F0F8,#E9E3F2);border-radius:18px;padding:16px;font-size:15px}
+.kz .srp-guide span{color:#4E3F5C}
+.kz .srp-guide .btn{align-self:flex-start}

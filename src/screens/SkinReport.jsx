@@ -256,8 +256,15 @@ export function SkinReport({ v }) {
           ))}
         </div>
         <div className="srp-two">
-          <button type="button" className="btn bp press" onClick={() => v.skOpenB('routine')}>راجعي روتينك</button>
+          <button type="button" className="btn bs press" onClick={() => v.skOpenB('routine')}>راجعي روتينك</button>
           <button type="button" className="btn bs press" onClick={() => v.skOpenB('needs')}>احتياجات عنايتك</button>
+        </div>
+        <div className="srp-guide">
+          <div className="col" style={{ gap: '2px', minWidth: 0 }}>
+            <strong>وش تبين تسوين بخصوص {L.name}؟</strong>
+            <span>نعرض لك خيارات واضحة مع فايدة وقيد كل خيار، وتختارين أنتِ، أو نقترح لك ونقول ليش.</span>
+          </div>
+          <button type="button" className="btn bp press" onClick={() => v.skGuide(L.k)}>اختاري مسار عنايتك</button>
         </div>
       </section>
 

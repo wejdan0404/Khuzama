@@ -1,0 +1,27 @@
+.kz.scg { min-height: 100vh; background: #fff; color: #3f2b4e; font-size: calc(1rem * var(--scg-scale, 1)); line-height: 1.6; }
+.scg-inner { width: min(100%, 37rem); margin-inline: auto; padding: max(16px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); display: grid; gap: 16px; }
+.scg-inner > .bk { justify-self: start; }
+.scg h1 { font-size: 1.9em; }
+.scg h2 { font-size: 1.2em; }
+.scg small { color: #675674; font-size: .88em; }
+.scg a { color: #57416b; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; justify-self: start; }
+.scg-demo { display: grid; gap: 4px; }
+.scg-photo { width: min(100%, 23rem); aspect-ratio: 720 / 745; position: relative; overflow: hidden; border-radius: 22px; margin-inline: auto; }
+.scg-photo img, .scg-photo svg { width: 100%; height: auto; position: absolute; inset: 0 auto auto 0; }
+.scg-photo-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; }
+.scg-photo-status [aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
+.scg-panel { background: #f7f5fa; border-radius: 18px; padding: 16px; display: grid; gap: 8px; }
+.scg-panel .btn { justify-self: start; text-align: start; }
+.scg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 4px; }
+.scg-chips button { padding: 4px 12px; min-height: 44px; background: #fff; border: 1px solid #9d91ad; border-radius: 999px; }
+.scg-chips [aria-pressed="true"] { border-color: #3f2b4e; background: #e3dcf0; font-weight: 700; }
+.scg-question { min-inline-size: 0; border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.scg-question legend { font-weight: 700; margin-block-end: 8px; }
+.scg-radio { padding: 8px 12px; min-height: 44px; border: 1px solid #9d91ad; border-radius: 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.scg-radio:has(:checked) { background: #e3dcf0; border-color: #3f2b4e; }
+.scg-radio input { accent-color: #3f2b4e; margin: 0; width: 18px; height: 18px; flex: none; }
+.scg-steps { margin: 0; padding-inline-start: 22px; }
+.scg-steps li + li { margin-block-start: 6px; }
+.scg-reason { color: #57416b; }
+.scg-source { font-size: .88em; }
+.scg[data-hc="1"] .scg-panel, .scg[data-hc="1"] .scg-radio, .scg[data-hc="1"] .scg-chips button { border: 1px solid #3f2b4e; }
