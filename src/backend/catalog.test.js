@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { enTerm, searchCatalog } from './catalog.js'
+import { catalogTypeLabels, enTerm, searchCatalog, toProduct } from './catalog.js'
 
 test('common Arabic product words also search the English catalog name', () => {
   assert.equal(enTerm('غسول للوجه'), 'cleanser')
@@ -55,4 +55,30 @@ test('غسول reports the full catalog count and pages beyond the first results
   assert.equal(next.rows[0].name, 'test 30')
   assert.equal(next.hasMore, false)
   assert.deepEqual(seen, [0, 30])
+})
+
+test('a body section chip and its Arabic spelling alternatives query the same precise type', async (t) => {
+  t.mock.method(globalThis, 'fetch', async input => {
+    const params = new URL(input).searchParams
+    assert.equal(params.get('type.slug'), 'in.(hand_cream)')
+    assert.equal(params.get('domain'), 'eq.body')
+    return Response.json([{ id: 'hand', name: 'Hand Repair', domain: 'body', type: { name_ar: 'كريم يدين', area_code: 'hands' } }])
+  })
+  assert.ok(catalogTypeLabels('body').includes('كريم يدين'))
+  assert.ok(!catalogTypeLabels('face').includes('كريم يدين'))
+  for (const term of ['كريم يدين', 'كريم اليدين']) {
+    const { rows } = await searchCatalog(term, { section: 'body' })
+    const { p } = toProduct(rows[0])
+    assert.equal(p.n, 'Hand Repair')
+    assert.equal(p.typeLabel, 'كريم يدين')
+    assert.equal(p.areaLabel, 'اليدان')
+  }
+})
+
+test('an unspecified section and explicit cross-section use never default to the body section', () => {
+  const product = { id: 'sample', domain: 'multi', category: 'en:cosmetic-products' }
+  assert.equal(toProduct({ ...product, name: 'Daily Care' }).p.s, 'unspecified')
+  assert.equal(toProduct({ ...product, name: 'Face & Body Cream' }).p.s, 'multi')
+  assert.equal(toProduct({ ...product, name: 'Hand Cream', domain: 'body' }).p.s, 'body')
+  assert.equal(toProduct({ ...product, name: 'Hand Cream', domain: 'face', typeDomain: 'body' }).p.s, 'unspecified')
 })
