@@ -2,183 +2,218 @@ import React, { useEffect, useRef, useState } from 'react'
 import { CARE_SOURCES, SKIN_GOALS, getSkinCareChoices } from '../logic/skinCareChoices.js'
 import './skinCareGuide.css'
 
-const FACETS = [
-  ['284,264 374,228 369,349', ['shine', 'lines']],
-  ['374,228 479,253 369,349', ['shine', 'lines']],
-  ['479,253 533,355 369,349', ['lines']],
-  ['284,264 238,365 369,349', []],
-  ['238,365 287,433 369,349', []],
-  ['533,355 471,427 369,349', []],
-  ['369,349 287,433 376,507', ['pores', 'shine']],
-  ['369,349 376,507 471,427', ['pores', 'shine']],
-  ['238,365 229,489 287,433', []],
-  ['533,355 547,482 471,427', []],
-  ['229,489 293,562 287,433', ['red', 'tex']],
-  ['547,482 456,560 471,427', ['red', 'spots', 'tex']],
-  ['287,433 293,562 376,507', ['red']],
-  ['471,427 376,507 456,560', ['red']],
-  ['293,562 376,507 456,560', []],
-  ['229,489 263,597 293,562', []],
-  ['547,482 515,594 456,560', []],
-  ['263,597 293,562 380,668', ['tex']],
-  ['515,594 456,560 380,668', ['tex']],
-  ['293,562 456,560 380,668', []],
-]
-const NODES = [...new Set(FACETS.flatMap(([points]) => points.split(' ')))]
+// مسار «اختاري مسار عنايتك»: خُزامى يتولّى قرارات السلامة، والمستخدمة تختار حسب تفضيلها.
+// ما فيه خيار غلط، وتقدر ترجع وتغيّر في أي خطوة.
 
-function DemoFace({ goal }) {
-  const [visible, setVisible] = useState(true)
-  return (
-    <section className="scg-demo" aria-label="معاينة توضيحية لشبكة الوجه">
-      <div className="scg-photo">
-        <img src={import.meta.env.BASE_URL + 'img/face-sample.jpg'} alt="صورة نموذج لشرح طريقة عرض شبكة الوجه" width="720" height="960" />
-        {visible && (
-          <svg viewBox="0 0 720 960" aria-hidden="true">
-            {FACETS.map(([points, goals]) => (
-              <polygon key={points} points={points} fill={goals.includes(goal) ? '#AA85BC' : 'none'} fillOpacity=".45" stroke="#fff" strokeOpacity=".9" strokeWidth="2" />
-            ))}
-            {NODES.map(point => {
-              const [x, y] = point.split(',')
-              return <circle key={point} cx={x} cy={y} r="4" fill="#fff" />
-            })}
-          </svg>
-        )}
-      </div>
-      <div className="scg-photo-status">
-        <small>صورة نموذج · مواقع الرصد توضيحية</small>
-        <button type="button" className="bt press" aria-pressed={visible} onClick={() => setVisible(!visible)}>شبكة الوجه</button>
-      </div>
-    </section>
-  )
+const GOAL_LOOK = {
+  shine: { col: '#C29A3A', tint: '#FBF3E3', d: 'M6 1a5 5 0 1 0 .001 0zM6 3.5a2.5 2.5 0 1 1-.001 0z' },
+  pores: { col: '#8C8450', tint: '#F1EFE4', d: 'M6 1a5 5 0 1 0 .001 0z' },
+  spots: { col: '#A17C62', tint: '#F5EEE9', d: 'M6 .5L11.5 6 6 11.5.5 6z' },
+  red: { col: '#C9707E', tint: '#F7ECEE', d: 'M1.5 1.5h9v9h-9z' },
+  tex: { col: '#77629A', tint: '#EFEBF5', d: 'M6 1L11 10.5H1z' },
+  lines: { col: '#4F6B62', tint: '#EAF0EE', d: 'M4.5 1h3v3.5H11v3H7.5V11h-3V7.5H1v-3h3.5z' },
+  general: { col: '#3F2B4E', tint: '#F3F0F8', d: 'M6 .5l1.4 3.6L11 5.5 7.4 6.9 6 10.5 4.6 6.9 1 5.5l3.6-1.4z' },
 }
+const SHORT = {
+  shine: 'وين يظهر ومتى', pores: 'مظهرها في الأنف والخدّين', spots: 'بقع أو لون غير موحّد', red: 'احمرار أو تهيّج',
+  tex: 'نعومة سطح البشرة', lines: 'حول العين والجبهة', general: 'ما عندي شي محدد',
+}
+const STAGES = ['goal', 'questions', 'options', 'plan']
+const TITLES = { goal: 'وش يهمّك اليوم؟', questions: 'كم سؤال قصير', options: 'اختاري خطوتك', plan: 'خطوتك جاهزة' }
+const SUBS = {
+  goal: 'اختاري شي واحد نبدأ فيه. تقدرين ترجعين لغيره بعدين.',
+  questions: 'إجاباتك تساعدنا نعرض الخيار الآمن والمناسب لك. ما تنحفظ.',
+  options: 'كل خيار له فايدة وقيد. اختاري اللي يريحك، أو خلّي خُزامى يقترح ويقول ليش.',
+  plan: 'هذي خطوات بسيطة تبدئين فيها. تقدرين تغيّرين اختيارك متى ما حبيتي.',
+}
+const YES_NO = [['no', 'لا'], ['yes', 'نعم'], ['unsure', 'مو متأكدة']]
+const WHY = {
+  symptom: 'لو فيه شي يحتاج مختص، نقول لك بوضوح بدل ما نقترح منتجات.',
+  treatment: 'العلاج الموصوف له الأولوية، وما نبي نقترح شي يتعارض معه.',
+  preference: 'عشان نرتّب الخيارات حسب اللي يريحك أنتِ.',
+}
+const OPT_ICON = { review: 'M4 4h12v12H4zM7 8h6M7 11h4', basics: 'M10 3v14M3 10h14', track: 'M3 14l4-4 3 3 7-7' }
 
-function Question({ title, name, value, onChange, options }) {
+const Shape = ({ id, size = 14 }) => {
+  const g = GOAL_LOOK[id] || GOAL_LOOK.general
+  return <svg width={size} height={size} viewBox="0 0 12 12" aria-hidden="true"><path d={g.d} fill={g.col} fillRule="evenodd" /></svg>
+}
+const Chevron = () => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+const Check = () => <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+
+function Seg({ title, why, name, value, onChange }) {
   return (
-    <fieldset className="scg-question">
+    <fieldset className="scg-q">
       <legend>{title}</legend>
-      {options.map(([id, label]) => (
-        <label key={id} className="scg-radio">
-          <input type="radio" name={name} value={id} checked={value === id} onChange={() => onChange(id)} />
-          {label}
-        </label>
-      ))}
+      <div className="scg-seg" role="radiogroup" aria-label={title}>
+        {YES_NO.map(([id, label]) => (
+          <label key={id} className="scg-seg-i">
+            <input type="radio" name={name} value={id} checked={value === id} onChange={() => onChange(id)} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+      <small className="scg-why">ليش نسأل؟ {why}</small>
     </fieldset>
   )
 }
 
-const YES_NO = [['no', 'لا'], ['yes', 'نعم'], ['unsure', 'مو متأكدة']]
-
-export function SkinCareGuide({ initialGoal, demoInitially, hasRoutine, hasTreatment, onBack, onRoutine, onNote, preferences }) {
-  const [demo, setDemo] = useState(demoInitially)
+export function SkinCareGuide({ initialGoal, hasRoutine, hasTreatment, onBack, onRoutine, onNote, preferences }) {
   const [stage, setStage] = useState('goal')
   const [goalId, setGoal] = useState(initialGoal || '')
-  const [layer, setLayer] = useState(initialGoal && initialGoal !== 'general' ? initialGoal : 'shine')
   const [symptom, setSymptom] = useState('')
   const [treatment, setTreatment] = useState(hasTreatment ? 'yes' : '')
   const [preference, setPreference] = useState('')
   const [choice, setChoice] = useState(null)
+  const [auto, setAuto] = useState(false)
   const title = useRef(null)
-  const goal = SKIN_GOALS.find(item => item.id === goalId)
-  const demoLayer = SKIN_GOALS.find(item => item.id === layer)
+  const goal = SKIN_GOALS.find((item) => item.id === goalId)
   const decision = getSkinCareChoices({ symptom, treatment: hasTreatment ? 'yes' : treatment, preference, hasRoutine })
-  const selected = decision.options.find(option => option.id === choice)
-  const titles = { goal: 'عناية بشرتك', questions: 'قبل ما تختارين', options: 'اختاري خطوتك', plan: 'خطوتك اليوم' }
+  const selected = decision.options.find((option) => option.id === choice)
+  const si = STAGES.indexOf(stage)
+  const goalLabel = goal ? goal.label : 'العناية العامة'
 
   useEffect(() => {
     title.current?.focus({ preventScroll: true })
-    window.scrollTo(0, 0)
+    try { window.scrollTo(0, 0) } catch (e) {}
   }, [stage])
 
-  function back() {
-    if (stage === 'goal') onBack()
-    else setStage({ questions: 'goal', options: 'questions', plan: 'options' }[stage])
-  }
-
-  function selectOption(id) {
-    setChoice(id)
-    setStage('plan')
-  }
+  const back = () => (stage === 'goal' ? onBack() : setStage(STAGES[si - 1]))
+  const pick = (id, byKhuzama) => { setChoice(id); setAuto(!!byKhuzama); setStage('plan') }
+  const needPref = symptom === 'no' && !hasTreatment && treatment === 'no'
+  const qReady = !!symptom && (symptom === 'yes' || hasTreatment || !!treatment) && (!needPref || !!preference)
+  const ordered = decision.suggested ? [...decision.options].sort((a, b) => (b.id === decision.suggested) - (a.id === decision.suggested)) : decision.options
 
   return (
     <main className="kz scg" dir="rtl" lang="ar" data-hc={preferences.hc ? '1' : '0'} data-rm={preferences.rm ? '1' : '0'} style={{ '--scg-scale': preferences.tsz === 'xl' ? 1.25 : preferences.tsz === 'l' ? 1.12 : 1 }}>
+      <div className="scg-top">
+        <button type="button" className="bk press" onClick={back}><Chevron /><span>رجوع</span></button>
+        <div className="scg-prog" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={si + 1} aria-label={`الخطوة ${si + 1} من 4`}>
+          {STAGES.map((s, i) => <i key={s} className={i <= si ? 'on' : ''}></i>)}
+        </div>
+        <span className="scg-step">{si + 1} من 4</span>
+      </div>
+
       <div className="scg-inner">
-        <button type="button" className="bk press" onClick={back}><svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg><span>رجوع</span></button>
-        <h1 ref={title} className="h" tabIndex={-1}>{titles[stage]}</h1>
+        <header className="col" style={{ gap: '6px' }}>
+          {stage !== 'goal' && <span className="scg-goal-pill"><Shape id={goalId || 'general'} size={11} />هدفك: {goalLabel}</span>}
+          <h1 ref={title} className="h" tabIndex={-1}>{TITLES[stage]}</h1>
+          <p className="scg-sub">{SUBS[stage]}</p>
+        </header>
 
         {stage === 'goal' && <>
-          <p>اختاري الشيء اللي يهمّك اليوم. عادي تكتفين بالمتابعة أو تكمّلين بدون صورة.</p>
-          <button type="button" className="btn bs press" aria-expanded={demo} onClick={() => setDemo(!demo)}>
-            {demo ? 'إخفاء مثال التقرير' : 'شاهدي مثال التقرير'}
-          </button>
-          {demo && <>
-            <DemoFace goal={layer} />
-            <section className="scg-panel">
-              <h2 className="h">نتائج الفحص · مثال</h2>
-              <div className="scg-chips" aria-label="طبقات الفحص التوضيحي">
-                {SKIN_GOALS.map(item => <button type="button" key={item.id} aria-pressed={layer === item.id} onClick={() => setLayer(item.id)}>{item.label}</button>)}
-              </div>
-              <p aria-live="polite"><strong>{demoLayer.label} · {demoLayer.demo}</strong><br />{demoLayer.note}</p>
-            </section>
-          </>}
-          <Question title="وش تبين تركزين عليه؟" name="skin-goal" value={goalId} onChange={setGoal} options={[...SKIN_GOALS.map(item => [item.id, item.label]), ['general', 'عناية عامة أو مو متأكدة']]} />
-          <button type="button" className="btn bp press" disabled={!goalId} onClick={() => setStage('questions')}>متابعة</button>
+          <div className="scg-goals" role="radiogroup" aria-label="هدف العناية">
+            {[...SKIN_GOALS.map((g) => [g.id, g.label]), ['general', 'عناية عامة']].map(([id, label]) => {
+              const on = goalId === id, look = GOAL_LOOK[id] || GOAL_LOOK.general
+              return (
+                <button key={id} type="button" role="radio" aria-checked={on} className={'scg-goal press' + (id === 'general' ? ' wide' : '')} style={{ '--t': look.tint }} onClick={() => setGoal(id)}>
+                  <span className="scg-goal-ic"><Shape id={id} size={16} /></span>
+                  <span className="col" style={{ gap: '1px', minWidth: 0 }}><b>{label}</b><small>{SHORT[id]}</small></span>
+                  {on && <span className="scg-tick"><Check /></span>}
+                </button>
+              )
+            })}
+          </div>
+          {goal && <p className="scg-note" aria-live="polite">{goal.note}</p>}
         </>}
 
         {stage === 'questions' && <>
-          <p>هالأسئلة تساعدنا نعرض لك الخطوة المناسبة. إجاباتك في هذه الشاشة مؤقتة.</p>
-          <Question title="هل فيه بقعة تتغيّر أو تنزف، أو تهيّج مستمر يزعجك؟" name="skin-symptom" value={symptom} onChange={setSymptom} options={YES_NO} />
-          {symptom !== 'yes' && !hasTreatment && <Question title="هل تستخدمين علاجًا موصوفًا للوجه حاليًا؟" name="skin-treatment" value={treatment} onChange={setTreatment} options={YES_NO} />}
-          {symptom === 'no' && !hasTreatment && treatment === 'no' && <Question title="وش تفضلين كبداية؟" name="skin-preference" value={preference} onChange={setPreference} options={[[ 'simple', 'خطوة بسيطة من روتيني' ], [ 'observe', 'أتابع بدون تغيير' ], [ 'unsure', 'أبي أشوف الخيارات' ]]} />}
-          <button type="button" className="btn bp press" disabled={!symptom || (symptom !== 'yes' && !hasTreatment && !treatment) || (symptom === 'no' && treatment === 'no' && !hasTreatment && !preference)} onClick={() => { setChoice(null); setStage('options') }}>عرض الخطوة التالية</button>
+          <Seg title="هل فيه بقعة تتغيّر أو تنزف، أو تهيّج مستمر يزعجك؟" why={WHY.symptom} name="skin-symptom" value={symptom} onChange={setSymptom} />
+          {symptom !== 'yes' && !hasTreatment && <Seg title="هل تستخدمين علاجًا موصوفًا للوجه حاليًا؟" why={WHY.treatment} name="skin-treatment" value={treatment} onChange={setTreatment} />}
+          {needPref && (
+            <fieldset className="scg-q">
+              <legend>وش تفضّلين كبداية؟</legend>
+              <div className="col" style={{ gap: '8px' }}>
+                {[['simple', 'خطوة بسيطة من روتيني'], ['observe', 'أتابع بدون تغيير'], ['unsure', 'أبي أشوف الخيارات']].map(([id, label]) => (
+                  <label key={id} className="scg-row">
+                    <input type="radio" name="skin-preference" value={id} checked={preference === id} onChange={() => setPreference(id)} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+              <small className="scg-why">ليش نسأل؟ {WHY.preference}</small>
+            </fieldset>
+          )}
         </>}
 
         {stage === 'options' && <>
-          <p>{goal ? 'هدفك اليوم: ' + goal.label : 'هدفك اليوم: العناية العامة'}</p>
-          {decision.handoff === 'specialist' && <section className="scg-panel">
-            <h2 className="h">راجعي مختص جلدية</h2>
-            <p>خذي وصف الملاحظة ووقت بدايتها معك. تقييمها مباشرة يساعدك تعرفين الخطوة المناسبة.</p>
-            <a href={CARE_SOURCES.referral}>مرجع عن تغيّرات الجلد</a>
-          </section>}
-          {decision.handoff === 'prescriber' && <section className="scg-panel">
-            <h2 className="h">راجعي طبيبك أو الصيدلي</h2>
-            <p>اتبعي خطتك الموصوفة، واسألي مختصك قبل إضافة منتج أو تعديل العلاج.</p>
-          </section>}
-          {decision.handoff === 'uncertain' && <p className="scg-panel">عادي لو مو متأكدة. تقدرين تتابعين بدون تغيير، وترجعين للأسئلة إذا اتضحت لك المعلومة.</p>}
-          {decision.options.map(option => <section key={option.id} className="scg-panel">
-            <h2 className="h">{option.title}</h2>
-            {decision.suggested === option.id && <p className="scg-reason"><strong>اقتراح خُزامى</strong> · {decision.reason}</p>}
-            <p>{option.benefit}</p>
-            <small>{option.tradeoff}</small>
-            <button type="button" className="btn bs press" onClick={() => selectOption(option.id)}>اختاري: {option.title}</button>
-          </section>)}
-          {decision.suggested && <button type="button" className="btn bp press" onClick={() => selectOption(decision.suggested)}>اختاري لي يا خُزامى</button>}
-          {decision.options.length > 0 && <a className="scg-source" href={CARE_SOURCES.choice}>مرجع تصميم مقارنة الخيارات</a>}
+          {decision.handoff === 'specialist' && (
+            <section className="scg-hand">
+              <span className="scg-hand-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></svg></span>
+              <div className="col" style={{ gap: '6px' }}>
+                <h2 className="h">الأنسب تراجعين مختص جلدية</h2>
+                <p>هذا مو شي يخوّف. الملاحظة اللي ذكرتيها تحتاج نظرة مباشرة، وهذا أسرع طريق تعرفين فيه الخطوة الصح. خذي معك وصف الملاحظة ومتى بدأت.</p>
+                <a href={CARE_SOURCES.referral} target="_blank" rel="noreferrer">متى نراجع الطبيب؟ (الأكاديمية الأمريكية للأمراض الجلدية)</a>
+              </div>
+            </section>
+          )}
+          {decision.handoff === 'prescriber' && (
+            <section className="scg-hand">
+              <span className="scg-hand-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg></span>
+              <div className="col" style={{ gap: '6px' }}>
+                <h2 className="h">علاجك الموصوف له الأولوية</h2>
+                <p>كمّلي على خطة طبيبك، واسألي طبيبك أو الصيدلي قبل ما تضيفين أي منتج جديد للوجه. تقدرين تدوّنين ملاحظاتك هنا عشان تعرضينها عليه.</p>
+              </div>
+            </section>
+          )}
+          {decision.handoff === 'uncertain' && (
+            <p className="scg-note">عادي لو مو متأكدة. الأأمن الحين نتابع بدون تغيير، وترجعين للأسئلة إذا اتضحت لك المعلومة.</p>
+          )}
+          <div className="col" style={{ gap: '12px' }}>
+            {ordered.map((option) => {
+              const rec = decision.suggested === option.id
+              return (
+                <section key={option.id} className={'scg-opt' + (rec ? ' rec' : '')} aria-label={option.title}>
+                  {rec && <span className="scg-badge"><Shape id="general" size={10} />اقتراح خُزامى</span>}
+                  <div className="row" style={{ gap: '12px', alignItems: 'flex-start' }}>
+                    <span className="scg-opt-ic" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={OPT_ICON[option.id]} /></svg></span>
+                    <div className="col" style={{ gap: '8px', minWidth: 0, flex: 1 }}>
+                      <h2 className="h">{option.title}</h2>
+                      {rec && <p className="scg-reason">ليش؟ {decision.reason}</p>}
+                      <ul className="scg-pc">
+                        <li className="pro"><span aria-hidden="true">+</span><span><b>الفايدة:</b> {option.benefit}</span></li>
+                        <li className="con"><span aria-hidden="true">−</span><span><b>انتبهي:</b> {option.tradeoff}</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                  <button type="button" className={'btn press ' + (rec ? 'bp' : 'bs')} onClick={() => pick(option.id, false)}>أختار هذا</button>
+                </section>
+              )
+            })}
+          </div>
+          {decision.options.length > 0 && <a className="scg-src" href={CARE_SOURCES.choice} target="_blank" rel="noreferrer">طريقة عرض الخيارات مبنية على مبادئ القرار المشترك (NICE)</a>}
         </>}
 
         {stage === 'plan' && selected && <>
-          <section className="scg-panel">
-            <h2 className="h">{selected.title}</h2>
-            <ol className="scg-steps">
-              {choice === 'track' && <>
-                <li>دوّني وش لاحظتِ ومتى بدأ.</li>
-                <li>سجّلي أي تغيير صار في روتينك.</li>
-                <li>راجعي ملاحظاتك لاحقًا إذا حبيتي تغيّرين هدفك.</li>
-              </>}
-              {choice === 'review' && <>
-                <li>{goal?.step || 'قارني اللي تستخدمينه حاليًا بالخطوات الأساسية.'}</li>
-                <li>افتحي فحص روتينك وراجعي التنبيهات وتغطية قوائم المكوّنات.</li>
-                <li>احتفظي بالخطوات اللي تبينها من روتينك وراجعي الناقص قبل الشراء.</li>
-              </>}
-              {choice === 'basics' && <>
-                <li>ابدئي بالتنظيف اللطيف حسب حاجتك.</li>
-                <li>راجعي الترطيب والحماية من الشمس.</li>
-                <li>{goal?.step || 'دوّني كيف تحسين مع الروتين، وراجعيه إذا تغيّرت احتياجاتك.'}</li>
-              </>}
-            </ol>
-            {choice !== 'track' && <a href={CARE_SOURCES[goal?.source || 'basics']}>مرجع خطوة العناية</a>}
+          <section className="scg-done">
+            <span className="scg-done-ic" aria-hidden="true"><Check /></span>
+            <div className="col" style={{ gap: '2px' }}>
+              <small>{auto ? 'اختارها لك خُزامى' : 'اخترتِ'}</small>
+              <h2 className="h">{selected.title}</h2>
+            </div>
           </section>
-          {choice === 'review' && <button type="button" className="btn bp press" onClick={onRoutine}>افتحي فحص روتيني</button>}
-          <button type="button" className={choice === 'review' ? 'btn bs press' : 'btn bp press'} onClick={onNote}>افتحي متابعة في ملاحظاتي</button>
+          <ol className="scg-steps">
+            {(choice === 'track' ? ['دوّني وش لاحظتِ ومتى بدأ.', 'سجّلي أي تغيير صار في روتينك.', 'ارجعي لملاحظاتك بعد أسبوعين وشوفي إذا تبين تغيّرين هدفك.']
+              : choice === 'review' ? [goal?.step || 'قارني اللي تستخدمينه حاليًا بالخطوات الأساسية.', 'افتحي فحص روتينك وراجعي التنبيهات والمكوّنات الناقصة.', 'خلّي اللي يناسبك من روتينك، وراجعي الناقص قبل أي شراء.']
+                : ['ابدئي بتنظيف لطيف صباحًا ومساءً.', 'رطّبي بعد التنظيف، واستخدمي واقي شمس كل صباح.', goal?.step || 'دوّني كيف تحسين مع الروتين، وراجعيه إذا تغيّرت احتياجاتك.']
+            ).map((t, i) => <li key={i}><span className="scg-n" aria-hidden="true">{i + 1}</span><span>{t}</span></li>)}
+          </ol>
+          {choice !== 'track' && <a className="scg-src" href={CARE_SOURCES[goal?.source || 'basics']} target="_blank" rel="noreferrer">المصدر: الأكاديمية الأمريكية للأمراض الجلدية (AAD)</a>}
+          <p className="scg-note">جربي خطوتك أسبوعين على الأقل قبل الحكم عليها، لأن تغيّرات البشرة تاخذ وقت.</p>
+        </>}
+      </div>
+
+      <div className="scg-bar">
+        {stage === 'goal' && <button type="button" className="btn bp press" disabled={!goalId} onClick={() => setStage('questions')}>متابعة</button>}
+        {stage === 'questions' && <button type="button" className="btn bp press" disabled={!qReady} onClick={() => { setChoice(null); setStage('options') }}>شوفي الخيارات</button>}
+        {stage === 'options' && (decision.suggested
+          ? <button type="button" className="btn bp press" onClick={() => pick(decision.suggested, true)}>اختاري لي يا خُزامى</button>
+          : <><button type="button" className="btn bp press" onClick={onNote}>دوّني ملاحظتك</button><button type="button" className="btn bs press" onClick={() => setStage('questions')}>ارجعي للأسئلة</button></>)}
+        {stage === 'plan' && <>
+          {choice === 'review'
+            ? <><button type="button" className="btn bp press" onClick={onRoutine}>افتحي فحص روتيني</button><button type="button" className="btn bs press" onClick={onNote}>ابدئي ملاحظة متابعة</button></>
+            : <button type="button" className="btn bp press" onClick={onNote}>ابدئي ملاحظة متابعة</button>}
+          <button type="button" className="bt press" onClick={() => setStage('options')}>غيّري اختيارك</button>
         </>}
       </div>
     </main>
