@@ -3,8 +3,13 @@ import { sendFeedback } from '../backend/feedback.js'
 // GENERATED from the Claude Design file by port.mjs — do not edit by hand.
 import React from 'react'
 import { KhuzamaTemplate } from '../screens/Template.jsx'
+import { SkinCareGuide } from '../screens/SkinCareGuide.jsx'
 import { TITLES as SKB_TITLES } from '../screens/sknBoards.js'
 import { FLOW as SKB_FLOW } from './sknFlow.js'
+// كل لوحات «تحليل بشرتي» لها مدخل في التطبيق (عرض على صورة المودل)
+const skbT=(k)=>(SKB_TITLES[k]||k).replace(/^SKN-\d+\s*/,'');
+const SKB_GROUPS=[['قبل التحليل',['consent','q1','q2','angles','pick']],['أثناء التصوير',['low','tilt','far','blur','noface','multi']],['التحليل والنتيجة',['review','confirm','fail','partial','unclear','quota']],['تقريرك',['summary','zoom','prof','radar','needs','routine']],['الحفظ والسجل',['savechoice','note','delimg','pdf','history','nocmp','weekly','monthly']],['حالات خاصة',['none','off']]];
+const SKB_MORE=[['summary','#i-sparkle'],['zoom','#i-scan'],['prof','#i-face'],['radar','#i-star'],['needs','#i-jar'],['routine','#i-check'],['history','#i-calendar'],['note','#i-info'],['weekly','#i-today'],['monthly','#i-calendar'],['pdf','#i-share'],['delimg','#i-trash']];
 
 const SEC={
 face:{label:'الوجه',icon:'#i-face',tint:'#E3DCF0',main:'#77629A',desc:'ترطيب، لمعان، واقي الشمس'},
@@ -261,7 +266,9 @@ const PZ={fh:[54,23],ey:[35,45.5],ck:[68,57],ns:[53,52],ch:[53,68]};const PZL={f
 const JTAGS=[['prod','منتج جديد'],['rout','تغيير في روتيني'],['sleep','نوم أو توتر'],['weather','طقس أو سفر'],['none','لا شيء تغيّر']];
 const JAREAS=[['face','الوجه','#i-face'],['hair','الشعر وفروة الرأس','#i-hair'],['body','الجسم','#i-body']];
 const SKPREP=[['light','خلّي الضوء قدّامك','قفي مقابل نافذة أو ضوء ثابت، مو وراك.','#i-sun'],['clean','وجه بدون مكياج ثقيل','المكياج يخفي تفاصيل بشرتك.','#i-face'],['hair','الشعر بعيد عن وجهك','اجمعيه أو ثبّتيه للخلف.','#i-hair'],['glass','شيلي النظارة','عشان يبان محيط العين كامل.','#i-glasses']];
-const skCnt=(seed,li,zi)=>((seed*7+li*7+zi*3+li*zi)%10);
+// بيانات توضيحية لصورة المودل: توزيع معقول لكل طبقة على المناطق (الجبهة، محيط العين، الخدّان، الأنف، الذقن) مع اختلاف بسيط بين تحليل وآخر
+const SKBASE=[[4,1,6,8,3],[3,2,5,1,2],[1,2,6,4,2],[5,1,4,3,5],[4,7,1,0,1],[6,1,3,8,4]];
+const skCnt=(seed,li,zi)=>Math.max(0,Math.min(9,((SKBASE[li]||[])[zi]||0)+((seed*7+li*3+zi*5)%3)-1));
 
 // منتجات الكتالوج الحي (Supabase): تُسجَّل هنا لتعمل معها الشاشات نفسها.
 export function registerCatalogProduct(rec){if(!rec||!rec.p)return;const p=rec.p;if(!PRODUCTS.some(x=>x.id===p.id))PRODUCTS.push(p);if(rec.ings&&rec.ings.length)ING[p.id]=rec.ings;PSRC[p.id]=p.srcName==='Open Beauty Facts'?'obf':'cat';if(rec.barcode&&!BCD[rec.barcode])BCD[rec.barcode]={p:p.id};}
@@ -661,7 +668,7 @@ const rowOf=(s)=>{const rec=c.lib.find(l=>l.key===s.key);const act=rec?K.info(re
  const upd=(patch)=>setShop(a=>a.map(x=>x.id===s.id?{...x,...patch}:x));
  return {id:s.id,t:s.title,sub:(SEC[s.sec]?SEC[s.sec].label:''),qty:s.qty||1,qtyT:'الكمية '+(s.qty||1),decOff:(s.qty||1)<=1,incOff:(s.qty||1)>=9,
   dec:()=>upd({qty:Math.max(1,(s.qty||1)-1)}),inc:()=>upd({qty:Math.min(9,(s.qty||1)+1)}),
-  prioL:PR[s.prio],prioAria:'الأولوية: '+PR[s.prio]+'. دوسي للتغيير',cyc:()=>upd({prio:NEXT[s.prio]}),
+  prioL:PR[s.prio],prioAria:'الأولوية: '+PR[s.prio]+'. اضغطي للتغيير',cyc:()=>upd({prio:NEXT[s.prio]}),
   priceV:typeof s.price==='number'?String(s.price):'',setPrice:(e)=>upd({price:num(e)}),priceAria:'سعر '+s.title+' بالريال',
   picked:!!s.picked,toggle:()=>upd({picked:!s.picked}),togAria:(s.picked?'ألغي تحديد ':'حدّدي ')+s.title,
   hasDup:act>0,dup:act===1?'عندك عبوة منه':act===2?'عندك عبوتان منه':'عندك '+act+' عبوات منه',
@@ -777,7 +784,7 @@ return {
 hasRep:!!rep,noRep:!rep,tpTabs,tpRep:tsp==='rep',tpJrn:tsp==='jrn',tpSkn:tsp==='skn',
 isJnote:c.screen==='jnote',isJphoto:c.screen==='jphoto',isSkprep:c.screen==='skprep',isSkcam:c.screen==='skcam',isSkproc:c.screen==='skproc',isSkrep:c.screen==='skrep',isSkzone:c.screen==='skzone',isSkcmp:c.screen==='skcmp',isSkexp:c.screen==='skexp',
 isSkb:c.screen==='skb',skbId:c.skb==='gallery'?null:c.skb,skbGallery:c.screen==='skb'&&c.skb==='gallery',
-skbList:Object.keys(SKB_TITLES).map(k=>({k,t:SKB_TITLES[k],open:()=>{set({screen:'skb',skb:k,skbh:[{screen:'skb',skb:'gallery'}]});top();}})),
+skbList:Object.keys(SKB_TITLES).map(k=>({k,t:SKB_TITLES[k],open:()=>{set({screen:'skb',skb:k,skbh:[{screen:'skb',skb:'gallery'}]});top();}})),skbGroups:SKB_GROUPS.map(([g,keys])=>({g,items:keys.filter(k=>SKB_TITLES[k]).map(k=>({k,t:skbT(k),open:()=>{set({screen:'skb',skb:k,skbh:[{screen:'skb',skb:'gallery'}]});top();}}))})),skbAll:()=>{set({screen:'skb',skb:'gallery',skbh:[]});top();},skMore:SKB_MORE.map(([k,ic])=>({k,ic,t:skbT(k),open:()=>{set({screen:'skb',skb:k,skbh:[{screen:'skrep'}]});top();}})),
 skbDo:(label)=>{const here={screen:'skb',skb:c.skb};const back=()=>{const h=c.skbh||[];const prev=h[h.length-1];if(!prev){set({screen:'track',tsp:'skn',skb:null,skbh:[]});}else set({...prev,skbh:h.slice(0,-1)});top();};
  if(label==='رجوع'){back();return;}
  const tgt=(SKB_FLOW[c.skb]||{})[label];
@@ -824,7 +831,7 @@ camAllow:()=>set({skcam:'ready'}),camDeny:()=>set({skcam:'denied'}),camRetry:()=
 camShot:()=>{const cq=(this.props||{}).cq||(cu().x||{}).cqf;if(cq){set({skcam:'poor',x:{...(cu().x||{}),cqr:cq}});return;}set({screen:'skb',skb:'review',skbh:[{screen:'skcam',skcam:'ready'}]});top();},
 procRows,procPct:Math.round(c.skpg/3*100)+'%',procCancel:()=>{clearTimeout(this._sk);set({screen:'track',tsp:'skn',skpg:0});top();},
 // report
-skRepDate:rep?dl(rep.d):'',skLayers,skRings,skZones,skSelN:selL.length,
+skRepDate:rep?dl(rep.d):'',skRD:rep?{m:SKL.map((_,li)=>SKZ.map((_,zi)=>skCnt(rep.seed,li,zi))),pm:prev?SKL.map((_,li)=>SKZ.map((_,zi)=>skCnt(prev.seed,li,zi))):null,prevDate:prev?dl(prev.d):''}:null,skOpenB:(k)=>{set({screen:'skb',skb:k,skbh:[{screen:'skrep'}]});top();},skOpenZoneK:(k)=>{set({screen:'skzone',skz:k});top();},skGuide:(g)=>{set({screen:'skguide',skgGoal:typeof g==='string'?g:'',skgFrom:c.screen});top();},skLayers,skRings,skZones,skSelN:selL.length,
 skBackRep:()=>{set({screen:rep?'skrep':'track',tsp:'skn'});top();},
 skAddNote:()=>{set({screen:'jnote',jed:{id:null,txt:'',tags:[]},jdel:false});top();},
 skToExp:()=>{set({screen:'skexp'});top();},
@@ -849,7 +856,10 @@ const pid=item.kind==='product'?item.key.slice(2):null,px=pid&&PX[pid];if(!skip&
 }
 componentDidMount(){if(typeof window==="undefined"||typeof document==="undefined")return;this._hu=false;let last=0,busy=false;const ysOf=(ev)=>{const t=ev&&ev.target;if(t&&t.nodeType===1&&t!==document.body&&t!==document.documentElement){const r=document.querySelector(".kz");return(r&&t.contains(r))?t.scrollTop:null;}return window.pageYOffset||document.documentElement.scrollTop||0;};const run=(ev)=>{if(busy)return;const y=ysOf(ev);if(y===null)return;busy=true;requestAnimationFrame(()=>{busy=false;if(this._hu)return;const hid=!!(this.state&&this.state.hdrHide);const d=y-last;if(y<64){if(hid)this.setState({hdrHide:false});last=y;}else if(d>10){if(!hid)this.setState({hdrHide:true});last=y;}else if(d<-10){if(hid)this.setState({hdrHide:false});last=y;}});};this._hs=run;document.addEventListener("scroll",run,{passive:true,capture:true});}
 componentWillUnmount(){this._hu=true;try{document.removeEventListener("scroll",this._hs,{capture:true});}catch(e){}clearTimeout(this._cxT);clearTimeout(this._tt);clearTimeout(this._tr);clearTimeout(this._ts);clearTimeout(this._tg);clearTimeout(this._tb);clearTimeout(this._ta);clearTimeout(this._tsh);}
-render(){return KhuzamaTemplate(this.renderVals())}
+render(){const c=this.cur();if(c.screen==='skguide'){const S=this.state||{};const faceRoutine=(c.routine||[]).filter(item=>item.sec==='face');const open=(screen,extra={})=>{this.setState({screen,...extra});try{window.scrollTo(0,0);}catch(e){}};const from=S.skgFrom||'track';
+return React.createElement(SkinCareGuide,{key:'skg-'+(S.skgGoal||''),initialGoal:S.skgGoal||'',demoInitially:false,hasRoutine:faceRoutine.some(item=>item.kind!=='rx'&&!item.paused),hasTreatment:!!(c.rxs&&c.rxs.includes('face'))||faceRoutine.some(item=>item.kind==='rx'),preferences:c.x||{},
+onBack:()=>open(from,from==='track'?{tsp:'skn'}:{}),onRoutine:()=>open('rcheck',{rtab:'face'}),onNote:()=>open('jnote',{jed:{id:null,txt:'',tags:[]},jdel:false})});}
+return KhuzamaTemplate(this.renderVals())}
 renderVals(){
 const c=this.cur(),a=c.answers,P=this.props;
 const set=(o)=>this.setState(o&&o.screen==='result'?{...o,ob:true}:o);
@@ -910,7 +920,7 @@ const dAdded=inR('s:'+detS.id);
 const dt={t:detS.t,why:detS.why,lim:detS.lim,label:SEC[detS.s].label,icon:SEC[detS.s].icon,bg:SEC[detS.s].tint,ul:UL[detR.unc],uexp:UEXP[detR.unc],
 dots:[0,1,2].map(i=>({bg:i<3-detR.unc?'#3F2B4E':'#E2DAEA'})),hasSrc:detS.src,noSrc:!detS.src,
 rel:detS.rel.filter(r=>a[r]).map(r=>({q:(QS.find(x=>x.id===r)||{}).k,a:this.ans(r,a[r],a)})),
-added:dAdded,aicon:dAdded?'#i-check':'#i-plus',addLabel:dAdded?'أُضيفت إلى روتيني. دوسي للإزالة':'أضيفي إلى روتيني',toggle:()=>this.toggleR(stepItem(detS))};
+added:dAdded,aicon:dAdded?'#i-check':'#i-plus',addLabel:dAdded?'أُضيفت إلى روتيني. اضغطي للإزالة':'أضيفي إلى روتيني',toggle:()=>this.toggleR(stepItem(detS))};
 dt.hasRel=dt.rel.length>0;
 const pvOn=!!c.pv&&Array.isArray(c.pv.secs);
 const D2=(d)=>Number(d.slice(8))+' '+MONTHS[Number(d.slice(5,7))-1];
