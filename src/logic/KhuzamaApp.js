@@ -124,15 +124,16 @@ export class KhuzamaApp extends KhuzamaLogic {
   }
 
   kzSearch(q) {
+    this.setState({ catBusy: true })
     CAT.searchCatalog(q)
       .then((rows) => {
         if (String(this.state.qs || '').trim() !== q) return
         const recs = rows.map(CAT.toProduct)
         recs.forEach(registerCatalogProduct)
         this.kzKeep(recs)
-        this.setState({ catN: (this.state.catN || 0) + 1, catErr: false })
+        this.setState({ catN: (this.state.catN || 0) + 1, catErr: false, catBusy: false })
       })
-      .catch(() => this.setState({ catErr: true }))
+      .catch(() => this.setState({ catErr: true, catBusy: false }))
   }
 
   kzBarcode(code) {

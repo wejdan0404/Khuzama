@@ -446,3 +446,5 @@ html{scroll-padding-top:132px;scroll-padding-bottom:176px}
 .kz .srp-guide{display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,#F3F0F8,#E9E3F2);border-radius:18px;padding:16px;font-size:15px}
 .kz .srp-guide span{color:#4E3F5C}
 .kz .srp-guide .btn{align-self:flex-start}
+.kz .kz-soft{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;background:#F6F0F3;border-radius:12px;padding:8px 12px;font-size:14px;color:#3F2B4E}
+.kz .kz-soft .bt{min-height:44px;padding:0 6px;font-size:14px}
