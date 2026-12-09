@@ -1,5 +1,5 @@
 import { sendFeedback } from '../backend/feedback.js'
-import { catalogTypeLabels } from '../backend/catalog.js'
+import { catalogQuery, catalogTypeLabels } from '../backend/catalog.js'
 /* eslint-disable */
 // GENERATED from the Claude Design file by port.mjs — do not edit by hand.
 import React from 'react'
@@ -1120,7 +1120,13 @@ const t=(c.qs||'').trim();
 const ifSel=c.ifk||[];const ifPass=(p)=>{if(!ifSel.length)return true;const nm=ING[p.id];if(!nm||!nm.length)return false;const r=ifSel.map(k=>nm.some(n=>idn(n).includes(k)));return c.ifm==='free'?r.every(x=>!x):r.every(x=>x);};
 const liveIds=new Set(c.catIds);
 const toks=nz(t).split(' ').map(stem).filter(w=>w.length>1);
-const foundAll=PRODUCTS.flatMap(p=>{
+const resolvedSearch=t&&c.ss==='done'?catalogQuery(t):null;
+const usesCatalogMatches=Boolean(resolvedSearch?.slugs||resolvedSearch?.brand);
+const catalogProducts=usesCatalogMatches?new Map(PRODUCTS.map(p=>[p.id,p])):null;
+const foundAll=catalogProducts?c.catIds.flatMap(id=>{
+  const p=catalogProducts.get(id);
+  return p?[{p,m:resolvedSearch.slugs&&!resolvedSearch.term?'category':'prob'}]:[];
+}):PRODUCTS.flatMap(p=>{
   if (liveIds.has(p.id) && !t) return [{p,m:'browse'}];
   const name=nz(p.n), keyword=nz(p.kw), aliases=p.alt.map(nz);
   const matchesName=k=>name.includes(k)||keyword===k;
@@ -1131,7 +1137,7 @@ const foundAll=PRODUCTS.flatMap(p=>{
 const found=foundAll.filter(x=>(c.pf==='all'||x.p.s===c.pf)&&(!c.fc||x.p.c==='full')&&ifPass(x.p)).sort((x,y)=>(x.m==='prob'?1:0)-(y.m==='prob'?1:0));
 const ifEx=ifSel.length?foundAll.filter(x=>(c.pf==='all'||x.p.s===c.pf)&&(!c.fc||x.p.c==='full')&&!(ING[x.p.id]&&ING[x.p.id].length)).length:0;
 const pickProduct=(p)=>{const pk=c.pick;if(!pk)return;if(!ORDER.includes(p.s)){this.toast('اختاري منتجًا محدد القسم لربطه بالخطوة');return;}const it=c.routine.find(r=>r.key===pk.key);set({routine:c.routine.map(r=>r.key===pk.key?{...r,prod:p.id}:r),pick:null,screen:'routine',rtab:it?it.sec:c.rtab});top();this.toast('ربطنا المنتج بالخطوة');};
-const prodView=(p,m)=>{const x0=PX[p.id],pk=c.pick,chosen=!!pk&&c.routine.some(r=>r.key===pk.key&&r.prod===p.id),cm=COMP[p.c],added=pk?chosen:inR('p:'+p.id);const rv=rateOf(p);return {rtOk:rv.ok,rtL:rv.ok?rv.lbl:'بلا تقييم',rtFg:rv.ok?rv.fg:'#675674',rtBg:rv.ok?rv.bg:'#F0EEF3',n:p.n,b:p.b?p.b+' (كما وردت في السجل)':'العلامة التجارية غير مسجّلة',sl:SEC[p.s].label,ty:p.typeLabel||TYL[p.kw]||p.kw,tpl:!!p.tpl,hasAct:!!(x0&&x0.act.length),actL:x0?'يُفحص: '+x0.act.map(a=>ACTS[a]).join('، '):'',ml:m==='browse'?'':m==='exact'?'مطابق لبحثك':'نتيجة محتملة',mcol:m==='exact'?'#3F2B4E':'#675674',mbg:m==='exact'?'#E3DCF0':'transparent',mbd:m==='exact'?'1px solid #E3DCF0':'1px dashed #77629A',cl:cm.l,cbg:cm.bg,cicon:cm.icon,added,aicon:added?'#i-check':'#i-plus',addLabel:pk?(chosen?'مختار للخطوة':'اختاري للخطوة'):(added?'أُضيف':'أضيفي إلى روتيني'),aria:'تفاصيل ومصدر: '+p.n,
+const prodView=(p,m)=>{const x0=PX[p.id],pk=c.pick,chosen=!!pk&&c.routine.some(r=>r.key===pk.key&&r.prod===p.id),cm=COMP[p.c],added=pk?chosen:inR('p:'+p.id);const rv=rateOf(p);return {rtOk:rv.ok,rtL:rv.ok?rv.lbl:'بلا تقييم',rtFg:rv.ok?rv.fg:'#675674',rtBg:rv.ok?rv.bg:'#F0EEF3',n:p.n,b:p.b?p.b+' (كما وردت في السجل)':'العلامة التجارية غير مسجّلة',sl:SEC[p.s].label,ty:p.typeLabel||TYL[p.kw]||p.kw,tpl:!!p.tpl,hasAct:!!(x0&&x0.act.length),actL:x0?'يُفحص: '+x0.act.map(a=>ACTS[a]).join('، '):'',ml:m==='browse'?'':m==='category'?'مطابق للتصنيف':m==='exact'?'مطابق لبحثك':'نتيجة محتملة',mcol:m==='exact'?'#3F2B4E':'#675674',mbg:m==='exact'?'#E3DCF0':'transparent',mbd:m==='exact'?'1px solid #E3DCF0':'1px dashed #77629A',cl:cm.l,cbg:cm.bg,cicon:cm.icon,added,aicon:added?'#i-check':'#i-plus',addLabel:pk?(chosen?'مختار للخطوة':'اختاري للخطوة'):(added?'أُضيف':'أضيفي إلى روتيني'),aria:'تفاصيل ومصدر: '+p.n,
 open:()=>{set({screen:'product',pid:p.id,pfrom:null,...(c.hp?{}:{hv:[p.id,...(c.hv||[]).filter(x=>x!==p.id)].slice(0,20)})});top();},toggle:pk?()=>pickProduct(p):()=>this.toggleR({key:'p:'+p.id,kind:'product',title:p.n,sec:p.s})};};
 const presults=found.map(x=>prodView(x.p,x.m));
 const STL={have:'عندي',bad:'ما ناسبني'},STO=['have','bad'],STD={have:'موجود لديك الحين',bad:'جرّبته وما ناسبني'};
