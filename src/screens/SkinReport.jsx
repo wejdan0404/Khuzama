@@ -40,7 +40,7 @@ const LAYERS = [
 ]
 
 const lvl = (n, max) => {
-  if (!n) return { t: 'لم يظهر', w: 0, c: '#B9AEC6' }
+  if (!n) return { t: 'لم نرصده', w: 0, c: '#B9AEC6' }
   const r = max ? n / max : 0
   if (r >= 0.67) return { t: 'ظهور ملحوظ', w: 3, c: '#3F2B4E' }
   if (r >= 0.34) return { t: 'ظهور متوسط', w: 2, c: '#77629A' }
@@ -134,8 +134,8 @@ export function SkinReport({ v }) {
   const lows = order.slice(1).filter((o) => o.n > 0 && o.n <= top.n * 0.6).map((o) => o.z.inName)
   const none = order.filter((o) => o.n === 0).map((o) => o.z.inName)
   const observed = top.n
-    ? `${L.obs} بشكل أوضح في ${top.z.inName}${lows.length ? `، مع ظهور أقل في ${joinAr(lows)}` : ''}.${none.length ? ` ولم يظهر في ${joinAr(none)}.` : ''}`
-    : `لم يظهر ${L.name} بشكل واضح في هذه الصورة.`
+    ? `${L.obs} بشكل أوضح في ${top.z.inName}${lows.length ? `، مع ظهور أقل في ${joinAr(lows)}` : ''}.${none.length ? ` ولم نرصده في هذه الصورة في ${joinAr(none)}.` : ''}`
+    : `لم نرصد ${L.name} في هذه الصورة.`
 
   // الملخص وأولويات العناية: ترتيب الطبقات بحسب ما ظهر منها في هذا التحليل
   const totals = LAYERS.map((x, i) => ({ x, i, tot: D.m[i].reduce((a, b) => a + b, 0), tz: ZONES[D.m[i].indexOf(Math.max(...D.m[i]))] }))
@@ -201,7 +201,7 @@ export function SkinReport({ v }) {
       <section className="srp-card col" aria-labelledby="srp-int" aria-live="polite">
         <div className="col" style={{ gap: '2px' }}>
           <span className="srp-eyebrow">تحليل {L.name}</span>
-          <h2 id="srp-int" className="h" style={{ fontSize: '22px' }}>{top.n ? `أكثر ظهورًا في ${top.z.inName}` : `لم يظهر ${L.name} بوضوح`}</h2>
+          <h2 id="srp-int" className="h" style={{ fontSize: '22px' }}>{top.n ? `أكثر ظهورًا في ${top.z.inName}` : `لم نرصد ${L.name} في هذه الصورة`}</h2>
         </div>
         <div className="srp-legend" aria-hidden="true"><span>ظهور أقل</span><i style={{ '--c': L.col }}></i><span>ظهور أكثر</span></div>
         <ul className="srp-bars" aria-label={'توزيع ' + L.name + ' على مناطق الوجه'}>
@@ -225,7 +225,7 @@ export function SkinReport({ v }) {
           <span className="srp-do-ic" aria-hidden="true"><svg className="ic sm"><use href={L.icn}></use></svg></span>
           <div className="col" style={{ gap: '2px' }}><strong>{L.care[0]}</strong><span>{L.care[1]}</span></div>
         </div>
-        <p className="srp-fine">طريقة العرض: {L.how}. الأرقام عدد العلامات المرصودة، والوصف مقارنة بين مناطق وجهك في هذا التحليل. نموذج توضيحي على صورة المودل، وليس نتيجة تحليل فعلية.</p>
+        <p className="srp-fine">طريقة العرض: {L.how}. الأرقام عدد العلامات المرصودة، والوصف مقارنة بين مناطق وجهك في هذا التحليل. «لم نرصده» يعني إن المنطقة واضحة وما ظهر فيها شي، أما المنطقة غير الواضحة فنقول عنها «تعذّر تقييمها». مثال توضيحي على صورة المودل، وليس نتيجة تحليل فعلية.</p>
       </section>
 
       {/* 5) تفاصيل كل منطقة */}
@@ -334,7 +334,7 @@ export function SkinReport({ v }) {
             </ul>
             <div className="srp-card col" style={{ gap: '6px', padding: '14px 16px' }}>
               <h3 className="srp-q">تفسير خُزامى</h3>
-              <p>{zTop && zTop.n ? `أوضح ما ظهر في ${Z.inName} هو ${zTop.x.name}، مقارنة بباقي مناطق وجهك. ${zTop.x.mean}` : `ما ظهر شي واضح في ${Z.inName}.`}</p>
+              <p>{zTop && zTop.n ? `أوضح ما ظهر في ${Z.inName} هو ${zTop.x.name}، مقارنة بباقي مناطق وجهك. ${zTop.x.mean}` : `لم نرصد شي في ${Z.inName} في هذه الصورة.`}</p>
               <p className="srp-fine">دقة الرصد: نحدّد المنطقة كاملة، لا مواقع العلامات بالضبط. الإضاءة وزاوية التصوير تأثر على النتيجة.</p>
             </div>
             <div className="srp-two">
