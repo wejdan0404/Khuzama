@@ -5,6 +5,10 @@ import React from 'react'
 import { KhuzamaTemplate } from '../screens/Template.jsx'
 import { TITLES as SKB_TITLES } from '../screens/sknBoards.js'
 import { FLOW as SKB_FLOW } from './sknFlow.js'
+// كل لوحات «تحليل بشرتي» لها مدخل في التطبيق (عرض على صورة المودل)
+const skbT=(k)=>(SKB_TITLES[k]||k).replace(/^SKN-\d+\s*/,'');
+const SKB_GROUPS=[['قبل التحليل',['consent','q1','q2','angles','pick']],['أثناء التصوير',['low','tilt','far','blur','noface','multi']],['التحليل والنتيجة',['review','confirm','fail','partial','unclear','quota']],['تقريرك',['summary','zoom','prof','radar','needs','routine']],['الحفظ والسجل',['savechoice','note','delimg','pdf','history','nocmp','weekly','monthly']],['حالات خاصة',['none','off']]];
+const SKB_MORE=[['summary','#i-sparkle'],['zoom','#i-scan'],['prof','#i-face'],['radar','#i-star'],['needs','#i-jar'],['routine','#i-check'],['history','#i-calendar'],['note','#i-info'],['weekly','#i-today'],['monthly','#i-calendar'],['pdf','#i-share'],['delimg','#i-trash']];
 
 const SEC={
 face:{label:'الوجه',icon:'#i-face',tint:'#E3DCF0',main:'#77629A',desc:'ترطيب، لمعان، واقي الشمس'},
@@ -661,7 +665,7 @@ const rowOf=(s)=>{const rec=c.lib.find(l=>l.key===s.key);const act=rec?K.info(re
  const upd=(patch)=>setShop(a=>a.map(x=>x.id===s.id?{...x,...patch}:x));
  return {id:s.id,t:s.title,sub:(SEC[s.sec]?SEC[s.sec].label:''),qty:s.qty||1,qtyT:'الكمية '+(s.qty||1),decOff:(s.qty||1)<=1,incOff:(s.qty||1)>=9,
   dec:()=>upd({qty:Math.max(1,(s.qty||1)-1)}),inc:()=>upd({qty:Math.min(9,(s.qty||1)+1)}),
-  prioL:PR[s.prio],prioAria:'الأولوية: '+PR[s.prio]+'. دوسي للتغيير',cyc:()=>upd({prio:NEXT[s.prio]}),
+  prioL:PR[s.prio],prioAria:'الأولوية: '+PR[s.prio]+'. اضغطي للتغيير',cyc:()=>upd({prio:NEXT[s.prio]}),
   priceV:typeof s.price==='number'?String(s.price):'',setPrice:(e)=>upd({price:num(e)}),priceAria:'سعر '+s.title+' بالريال',
   picked:!!s.picked,toggle:()=>upd({picked:!s.picked}),togAria:(s.picked?'ألغي تحديد ':'حدّدي ')+s.title,
   hasDup:act>0,dup:act===1?'عندك عبوة منه':act===2?'عندك عبوتان منه':'عندك '+act+' عبوات منه',
@@ -777,7 +781,7 @@ return {
 hasRep:!!rep,noRep:!rep,tpTabs,tpRep:tsp==='rep',tpJrn:tsp==='jrn',tpSkn:tsp==='skn',
 isJnote:c.screen==='jnote',isJphoto:c.screen==='jphoto',isSkprep:c.screen==='skprep',isSkcam:c.screen==='skcam',isSkproc:c.screen==='skproc',isSkrep:c.screen==='skrep',isSkzone:c.screen==='skzone',isSkcmp:c.screen==='skcmp',isSkexp:c.screen==='skexp',
 isSkb:c.screen==='skb',skbId:c.skb==='gallery'?null:c.skb,skbGallery:c.screen==='skb'&&c.skb==='gallery',
-skbList:Object.keys(SKB_TITLES).map(k=>({k,t:SKB_TITLES[k],open:()=>{set({screen:'skb',skb:k,skbh:[{screen:'skb',skb:'gallery'}]});top();}})),
+skbList:Object.keys(SKB_TITLES).map(k=>({k,t:SKB_TITLES[k],open:()=>{set({screen:'skb',skb:k,skbh:[{screen:'skb',skb:'gallery'}]});top();}})),skbGroups:SKB_GROUPS.map(([g,keys])=>({g,items:keys.filter(k=>SKB_TITLES[k]).map(k=>({k,t:skbT(k),open:()=>{set({screen:'skb',skb:k,skbh:[{screen:'skb',skb:'gallery'}]});top();}}))})),skbAll:()=>{set({screen:'skb',skb:'gallery',skbh:[]});top();},skMore:SKB_MORE.map(([k,ic])=>({k,ic,t:skbT(k),open:()=>{set({screen:'skb',skb:k,skbh:[{screen:'skrep'}]});top();}})),
 skbDo:(label)=>{const here={screen:'skb',skb:c.skb};const back=()=>{const h=c.skbh||[];const prev=h[h.length-1];if(!prev){set({screen:'track',tsp:'skn',skb:null,skbh:[]});}else set({...prev,skbh:h.slice(0,-1)});top();};
  if(label==='رجوع'){back();return;}
  const tgt=(SKB_FLOW[c.skb]||{})[label];
@@ -910,7 +914,7 @@ const dAdded=inR('s:'+detS.id);
 const dt={t:detS.t,why:detS.why,lim:detS.lim,label:SEC[detS.s].label,icon:SEC[detS.s].icon,bg:SEC[detS.s].tint,ul:UL[detR.unc],uexp:UEXP[detR.unc],
 dots:[0,1,2].map(i=>({bg:i<3-detR.unc?'#3F2B4E':'#E2DAEA'})),hasSrc:detS.src,noSrc:!detS.src,
 rel:detS.rel.filter(r=>a[r]).map(r=>({q:(QS.find(x=>x.id===r)||{}).k,a:this.ans(r,a[r],a)})),
-added:dAdded,aicon:dAdded?'#i-check':'#i-plus',addLabel:dAdded?'أُضيفت إلى روتيني. دوسي للإزالة':'أضيفي إلى روتيني',toggle:()=>this.toggleR(stepItem(detS))};
+added:dAdded,aicon:dAdded?'#i-check':'#i-plus',addLabel:dAdded?'أُضيفت إلى روتيني. اضغطي للإزالة':'أضيفي إلى روتيني',toggle:()=>this.toggleR(stepItem(detS))};
 dt.hasRel=dt.rel.length>0;
 const pvOn=!!c.pv&&Array.isArray(c.pv.secs);
 const D2=(d)=>Number(d.slice(8))+' '+MONTHS[Number(d.slice(5,7))-1];
