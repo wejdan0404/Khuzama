@@ -2,37 +2,54 @@ import { SUPABASE_URL, SUPABASE_KEY } from './config.js'
 
 // البحث في كتالوج المنتجات على Supabase (سجلات منشورة، غير مراجَعة).
 // يُرسل نص البحث أو الباركود فقط، بدون أي معلومة عن المستخدمة.
-// v2 (مهاجرة 0007): ترتيب ثابت، استبعاد غير المنشور قبل القطع، حتى 50 نتيجة.
-// إذا ما كانت مطبّقة بعد على قاعدة البيانات نرجع للدالة الحالية مرة وحدة ونتذكّر ذلك.
-let V2 = true
-async function rpc(body) {
-  if (V2 && !body.bc) {
-    try {
-      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/khuzama_catalog_search_v2', {
-        method: 'POST',
-        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ q: body.q, lim: 50 }),
-      })
-      if (r.ok) return r.json()
-      if (r.status === 404 || r.status === 400) V2 = false
-      else throw new Error('catalog ' + r.status)
-    } catch (e) {
-      if (V2) throw e
-    }
-  }
-  return rpc1(body)
-}
-async function rpc1(body) {
-  const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/khuzama_catalog_search', {
+let hasSearchV2 = true
+
+const apiHeaders = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+
+function requestSearch(rpcName, body, signal) {
+  return fetch(`${SUPABASE_URL}/rest/v1/rpc/${rpcName}`, {
     method: 'POST',
-    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+    headers: { ...apiHeaders, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal,
   })
+}
+
+async function rpc(body, signal, section) {
+  if (hasSearchV2 && !body.bc) {
+    const res = await requestSearch('khuzama_catalog_search_v2', {
+      q: body.q, dom: departments.includes(section) ? section : null, lim: 50,
+    }, signal)
+    if (res.ok) return res.json()
+    if (res.status !== 404 && res.status !== 400) throw new Error(`catalog ${res.status}`)
+    hasSearchV2 = false
+  }
+  const res = await requestSearch('khuzama_catalog_search', body, signal)
   if (!res.ok) throw new Error('catalog ' + res.status)
   return res.json()
 }
 
-// أغلب أسماء الكتالوج إنجليزية؛ كلمات المنتجات العربية الشائعة تُبحث أيضًا بمقابلها الإنجليزي
+export const barcodeCatalog = (bc) => rpc({ bc, lim: 1 })
+
+const typeGroups = {
+  غسول: ['cleanser', 'body_cleanser', 'hand_wash', 'foot_wash'],
+  كريم: ['moisturizer', 'body_cream', 'hand_cream', 'foot_cream', 'eye_cream'],
+  مرطب: ['moisturizer', 'body_cream', 'body_lotion', 'hand_cream', 'foot_cream'],
+  'واقي الشمس': ['sunscreen', 'body_sunscreen'],
+  شامبو: ['shampoo', 'medicated_shampoo'],
+  بلسم: ['conditioner'],
+  لوشن: ['body_lotion'],
+  تونر: ['toner'],
+  مقشر: ['exfoliant', 'body_exfoliant', 'hand_exfoliant', 'foot_exfoliant', 'lip_exfoliant', 'scalp_exfoliant'],
+  سيروم: ['serum', 'hair_serum'],
+  ماسك: ['mask', 'hair_mask', 'lip_mask'],
+}
+
+const queryAliases = new Map([
+  ['واقي', 'واقي الشمس'], ['واقي شمس', 'واقي الشمس'], ['سكراب', 'مقشر'],
+  ['كليرز', 'Klairs'], ['كلارز', 'Klairs'], ['سيرافي', 'CeraVe'], ['سيرا في', 'CeraVe'],
+])
+
 const AR_EN = [
   [/غسول|منظف|منظّف/, 'cleanser'], [/مرطب|مرطّب/, 'moisturizer'], [/شامبو/, 'shampoo'], [/بلسم/, 'conditioner'],
   [/واقي|واق شمس|صن ?بلوك/, 'sunscreen'], [/سيروم|مصل/, 'serum'], [/تونر/, 'toner'], [/ماسك|قناع/, 'mask'],
@@ -40,16 +57,57 @@ const AR_EN = [
   [/جل استحمام|شاور جل/, 'shower gel'], [/مزيل عرق/, 'deodorant'], [/مرطب شفاه|بلسم شفاه/, 'lip balm'],
 ]
 export const enTerm = (q) => { const hit = AR_EN.find(([re]) => re.test(String(q || ''))); return hit ? hit[1] : null }
-export async function searchCatalog(q) {
-  const en = enTerm(q)
-  if (!en) return rpc({ q, lim: 20 })
-  const [a, b] = await Promise.allSettled([rpc({ q, lim: 20 }), rpc({ q: en, lim: 20 })])
-  if (a.status === 'rejected' && b.status === 'rejected') throw a.reason
-  const rows = [...(a.status === 'fulfilled' ? a.value : []), ...(b.status === 'fulfilled' ? b.value : [])]
-  const seen = new Set()
-  return rows.filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)))
+
+const departments = ['face', 'hair', 'body']
+const typeFields = 'id,name,domain,category,barcode,ingredients_tags,source_url,verification_status,type:product_types!inner(slug,name_ar),brand:brands(name),source:data_sources(name)'
+
+async function browseCatalog({ section, slugs, limit, signal }) {
+  const params = new URLSearchParams({
+    select: typeFields,
+    visibility: 'eq.published',
+    domain: `eq.${section}`,
+    order: 'name.asc,id.asc',
+    limit: String(limit),
+  })
+  if (slugs) params.set('type.slug', `in.(${slugs.join(',')})`)
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/products?${params}`, {
+    headers: apiHeaders,
+    signal,
+  })
+  if (!response.ok) throw new Error(`catalog ${response.status}`)
+  const rows = await response.json()
+  return rows.map(row => ({
+    ...row,
+    brand: row.brand?.name,
+    source: row.source?.name,
+    ingredients: row.ingredients_tags,
+    productType: row.type.name_ar,
+  }))
 }
-export const barcodeCatalog = (bc) => rpc({ bc, lim: 1 })
+
+export async function searchCatalog(query, { section, signal } = {}) {
+  const normalized = query.replace(/[َ-ْـ]/g, '').replace(/[أإآ]/g, 'ا').trim().replace(/\s+/g, ' ')
+  const alias = queryAliases.get(normalized) ?? normalized
+  const slugs = Object.hasOwn(typeGroups, alias) ? typeGroups[alias] : null
+  const term = queryAliases.get(normalized) ?? query.trim()
+  if (term && !slugs) {
+    if (term.length < 2) return []
+    const english = enTerm(term)
+    if (!english) return rpc({ q: term, lim: 20 }, signal, section)
+    const responses = await Promise.allSettled([
+      rpc({ q: term, lim: 20 }, signal, section), rpc({ q: english, lim: 20 }, signal, section),
+    ])
+    if (responses.every(result => result.status === 'rejected')) throw responses[0].reason
+    return [...new Map(responses.flatMap(result => result.status === 'fulfilled' ? result.value : []).map(row => [row.id, row])).values()]
+  }
+
+  const sections = departments.includes(section) ? [section] : departments
+  const results = await Promise.allSettled(sections.map(area => browseCatalog({
+    section: area, slugs, limit: sections.length === 1 ? 20 : 6, signal,
+  })))
+  if (results.every(result => result.status === 'rejected')) throw results[0].reason
+  return results.flatMap(result => result.status === 'fulfilled' ? result.value : [])
+}
 
 // وسم مكوّن من المصدر (مثل fr:alcohol-denat) إلى اسم مقروء (Alcohol Denat)
 const ingName = (t) =>
@@ -72,7 +130,7 @@ export function toProduct(r) {
   const id = 'c' + String(r.id).replace(/-/g, '').slice(0, 16)
   const ings = (r.ingredients || []).map(ingName).filter(Boolean)
   return {
-    p: { id, n: r.name || 'منتج بلا اسم', b: r.brand || null, s: secOf(r), kw: 'منتج', alt: r.brand ? [String(r.brand)] : [], c: ings.length ? 'part' : 'min', unv: true, url: r.source_url || null, srcName: r.source || null },
+    p: { id, n: r.name || 'منتج بلا اسم', b: r.brand || null, s: secOf(r), kw: 'منتج', typeLabel: r.productType || null, alt: r.brand ? [String(r.brand)] : [], c: ings.length ? 'part' : 'min', unv: true, url: r.source_url || null, srcName: r.source || null },
     ings,
     barcode: r.barcode || null,
   }
