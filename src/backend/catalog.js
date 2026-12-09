@@ -279,7 +279,8 @@ export async function searchCatalog(query, { section, signal, offset = 0, ingred
     const lookups = [rpc({ q: term, lim: 20 }, signal, section)]
     const original = String(query).trim()
     const normalizedOriginal = normalizeQuery(original)
-    if (slugs && normalizeQuery(term) !== normalizedOriginal) {
+    const translatedBrandQuery = brand && /\p{Script=Arabic}/u.test(original)
+    if (slugs && !translatedBrandQuery && normalizeQuery(term) !== normalizedOriginal) {
       lookups.push(rpc({ q: original, lim: 20 }, signal, section))
     }
     if (/\p{Script=Arabic}/u.test(term)) {

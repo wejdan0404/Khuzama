@@ -110,9 +110,11 @@ test('English and Arabic names for a category use the same catalog filter', asyn
 })
 
 test('a bilingual brand and category query does not return unrelated products from the brand', async (t) => {
+  const queries = []
   t.mock.method(globalThis, 'fetch', async (input, options) => {
     assert.match(new URL(input).pathname, /\/rpc\/khuzama_catalog_search/)
     const request = JSON.parse(options.body)
+    queries.push(request.q)
     return Response.json(request.q === 'CeraVe' ? [
       { id: 'cleanser', name: 'Foaming Face Cleanser', brand: 'CeraVe', category: 'face wash' },
       { id: 'sunscreen', name: 'Mineral Sunscreen', brand: 'CeraVe', category: 'sunscreen' },
@@ -123,6 +125,7 @@ test('a bilingual brand and category query does not return unrelated products fr
     const { rows } = await searchCatalog(term)
     assert.deepEqual(rows.map(row => row.id), ['cleanser'])
   }
+  assert.deepEqual(queries, ['CeraVe', 'CeraVe', 'CeraVe cleanser', 'CeraVe'])
   assert.equal(catalogQuery('Face & Body Cream').term, 'Face & Body Cream')
   assert.equal(catalogQuery('Face & Body Cream').slugs, null)
 })
