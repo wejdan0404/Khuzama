@@ -56,7 +56,7 @@ const departmentTypes = {
 }
 
 const typeGroups = {
-  غسول: ['cleanser', 'body_cleanser', 'hand_wash', 'foot_wash'],
+  غسول: ['cleanser', 'body_cleanser', 'hand_wash', 'foot_wash', 'micellar_water'],
   كريم: ['moisturizer', 'body_cream', 'hand_cream', 'foot_cream', 'eye_cream'],
   مرطب: ['moisturizer', 'body_cream', 'body_lotion', 'hand_cream', 'foot_cream'],
   'واقي الشمس': ['sunscreen', 'body_sunscreen'],
@@ -123,7 +123,8 @@ async function browseCatalog({ section, slugs, limit, offset = 0, signal }) {
   const params = new URLSearchParams({
     select: typeFields,
     visibility: 'eq.published',
-    domain: departments.includes(section) ? `eq.${section}` : `in.(${departments.join(',')})`,
+    // منتجات «multi» (12,507 منشورة) تخص أكثر من قسم، فتظهر في كل الأقسام
+    domain: departments.includes(section) ? `in.(${section},multi)` : `in.(${departments.join(',')},multi)`,
     order: 'name.asc,id.asc',
     limit: String(limit),
     offset: String(offset),
