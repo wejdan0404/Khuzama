@@ -4,7 +4,7 @@ import { sendFeedback } from '../backend/feedback.js'
 import React from 'react'
 import { KhuzamaTemplate } from '../screens/Template.jsx'
 import { SkinCareGuide } from '../screens/SkinCareGuide.jsx'
-import { TITLES as SKB_TITLES } from '../screens/sknBoards.js'
+import { TITLES as SKB_TITLES } from '../screens/sknTitles.js'
 import { FLOW as SKB_FLOW } from './sknFlow.js'
 // كل لوحات «تحليل بشرتي» لها مدخل في التطبيق (عرض على صورة المودل)
 const skbT=(k)=>(SKB_TITLES[k]||k).replace(/^SKN-\d+\s*/,'');
