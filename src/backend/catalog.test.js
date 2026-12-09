@@ -28,7 +28,7 @@ test('an Arabic type matches catalog taxonomy even when the English name has no 
   t.mock.method(globalThis, 'fetch', async (input, options) => {
     const url = new URL(input)
     assert.equal(url.pathname, '/rest/v1/products')
-    assert.equal(url.searchParams.get('domain'), 'in.(face,multi)')
+    assert.equal(url.searchParams.get('domain'), 'eq.face')
     assert.match(url.searchParams.get('type.slug'), /moisturizer/)
     assert.equal(options.signal, controller.signal)
     return Response.json([{ id: 'face-product', name: 'Daily Care', domain: 'face', type: { name_ar: 'مرطب' } }])
@@ -81,4 +81,14 @@ test('an unspecified section and explicit cross-section use never default to the
   assert.equal(toProduct({ ...product, name: 'Face & Body Cream' }).p.s, 'multi')
   assert.equal(toProduct({ ...product, name: 'Hand Cream', domain: 'body' }).p.s, 'body')
   assert.equal(toProduct({ ...product, name: 'Hand Cream', domain: 'face', typeDomain: 'body' }).p.s, 'unspecified')
+})
+
+test('the "contains" ingredient filter is sent to the catalog so it covers every page', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (input) => {
+    const url = new URL(input)
+    assert.equal(url.searchParams.get('ingredients_tags'), 'cs.{"en:niacinamide","en:salicylic-acid"}')
+    return Response.json([], { status: 200, headers: { 'content-range': '*/0' } })
+  })
+  const res = await searchCatalog('', { ingredients: ['niacinamide', 'salicylic acid'] })
+  assert.equal(res.rows.length, 0)
 })

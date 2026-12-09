@@ -80,6 +80,8 @@ function catalogRequest(state, props) {
     section: state.pf ?? props.pf ?? 'all',
     offline: state.off ?? (props.off === '1'),
     sequence: state.catRequest || 0,
+    // فلتر «يحتوي على» يروح للكتالوج نفسه؛ فلتر «خالٍ من» يبقى على النتائج المحمّلة
+    ingredients: (state.ifm ?? 'with') === 'free' ? [] : [...(state.ifk ?? [])].sort(),
   }
 }
 
@@ -137,7 +139,7 @@ export class KhuzamaApp extends KhuzamaLogic {
     saveCat(this._cat)
   }
 
-  async kzSearch({ query, section, offline }) {
+  async kzSearch({ query, section, offline, ingredients = [] }) {
     this._catalogController?.abort()
     if (offline) {
       this.setState({ ss: 'error', catIds: [] })
@@ -147,12 +149,12 @@ export class KhuzamaApp extends KhuzamaLogic {
     this._catalogController = controller
     this.setState({ ss: 'loading', catIds: [] })
     try {
-      const { rows, total, hasMore } = await CAT.searchCatalog(query, { section, signal: controller.signal })
+      const { rows, total, hasMore } = await CAT.searchCatalog(query, { section, signal: controller.signal, ingredients })
       if (controller.signal.aborted) return
       const recs = rows.map(CAT.toProduct)
       recs.forEach(registerCatalogProduct)
       this.kzKeep(recs)
-      this._catQuery = { query, section }
+      this._catQuery = { query, section, ingredients }
       this.setState({ ss: 'done', catIds: recs.map(rec => rec.p.id), catTotal: total, catMore: hasMore, catBusyMore: false })
     } catch {
       if (!controller.signal.aborted) this.setState({ ss: 'fallback', catIds: [] })
@@ -165,7 +167,7 @@ export class KhuzamaApp extends KhuzamaLogic {
     if (!q || this.state.catBusyMore) return
     this.setState({ catBusyMore: true })
     try {
-      const { rows, total, hasMore } = await CAT.searchCatalog(q.query, { section: q.section, offset: (this.state.catIds || []).length })
+      const { rows, total, hasMore } = await CAT.searchCatalog(q.query, { section: q.section, ingredients: q.ingredients, offset: (this.state.catIds || []).length })
       if (this._catQuery !== q) return
       const recs = rows.map(CAT.toProduct)
       recs.forEach(registerCatalogProduct)
