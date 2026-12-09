@@ -12,7 +12,23 @@ async function rpc(body) {
   return res.json()
 }
 
-export const searchCatalog = (q) => rpc({ q, lim: 20 })
+// أغلب أسماء الكتالوج إنجليزية؛ كلمات المنتجات العربية الشائعة تُبحث أيضًا بمقابلها الإنجليزي
+const AR_EN = [
+  [/غسول|منظف|منظّف/, 'cleanser'], [/مرطب|مرطّب/, 'moisturizer'], [/شامبو/, 'shampoo'], [/بلسم/, 'conditioner'],
+  [/واقي|واق شمس|صن ?بلوك/, 'sunscreen'], [/سيروم|مصل/, 'serum'], [/تونر/, 'toner'], [/ماسك|قناع/, 'mask'],
+  [/لوشن/, 'lotion'], [/كريم/, 'cream'], [/زيت/, 'oil'], [/مقشر|مقشّر|تقشير/, 'exfoliant'], [/صابون/, 'soap'],
+  [/جل استحمام|شاور جل/, 'shower gel'], [/مزيل عرق/, 'deodorant'], [/مرطب شفاه|بلسم شفاه/, 'lip balm'],
+]
+export const enTerm = (q) => { const hit = AR_EN.find(([re]) => re.test(String(q || ''))); return hit ? hit[1] : null }
+export async function searchCatalog(q) {
+  const en = enTerm(q)
+  if (!en) return rpc({ q, lim: 20 })
+  const [a, b] = await Promise.allSettled([rpc({ q, lim: 20 }), rpc({ q: en, lim: 20 })])
+  if (a.status === 'rejected' && b.status === 'rejected') throw a.reason
+  const rows = [...(a.status === 'fulfilled' ? a.value : []), ...(b.status === 'fulfilled' ? b.value : [])]
+  const seen = new Set()
+  return rows.filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)))
+}
 export const barcodeCatalog = (bc) => rpc({ bc, lim: 1 })
 
 // وسم مكوّن من المصدر (مثل fr:alcohol-denat) إلى اسم مقروء (Alcohol Denat)

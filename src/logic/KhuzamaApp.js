@@ -129,6 +129,8 @@ export class KhuzamaApp extends KhuzamaLogic {
       .then((rows) => {
         if (String(this.state.qs || '').trim() !== q) return
         const recs = rows.map(CAT.toProduct)
+        // نتائج المقابل الإنجليزي (غسول → cleanser) تُوسم بكلمة البحث العربية حتى تظهر في القائمة
+        if (CAT.enTerm(q)) recs.forEach((r) => { if (!r.p.alt.includes(q)) r.p.alt.push(q) })
         recs.forEach(registerCatalogProduct)
         this.kzKeep(recs)
         this.setState({ catN: (this.state.catN || 0) + 1, catErr: false, catBusy: false })
